@@ -1,0 +1,70 @@
+# Local copy of the free hosting plans, with a load test dashboard on port 8089.
+# Separate from the development stack, and nothing is kept after "down -v".
+name: releasecheck-load
+
+services:
+  # Neon Free at its smallest size, 0.25 CU: 1 GB RAM and 112 connections.
+  # Neon does not publish the CPU share, so 0.25 CPU is an assumption.
+  db:
+    image: postgres:17-alpine
+    command: postgres -c max_connections=112
+    environment:
+      POSTGRES_USER: releasecheck
+      POSTGRES_PASSWORD: releasecheck
+      POSTGRES_DB: releasecheck
+    cpus: 0.25
+    mem_limit: 1g
+    memswap_limit: 1g
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U releasecheck']
+      start_period: 120s
+      start_interval: 2s
+      interval: 10m
+
+  # Render Free web service: 0.1 CPU and 512 MB RAM.
+  # Health checks are rare after startup because they use up that small CPU share.
+  api:
+    build: ../backend
+    environment:
+      DATABASE_URL: postgres://releasecheck:releasecheck@db:5432/releasecheck
+      PORT: 4000
+    cpus: 0.1
+    mem_limit: 512m
+    memswap_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4000/health']
+      timeout: 10s
+      start_period: 120s
+      start_interval: 3s
+      interval: 10m
+
+  # Adds 200 releases once the API has created the table.
+  seed:
+    image: postgres:17-alpine
+    environment:
+      PGPASSWORD: releasecheck
+    volumes:
+      - ./seed.sql:/seed.sql:ro
+    command: psql -v ON_ERROR_STOP=1 -h db -U releasecheck -f /seed.sql
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Creates the simulated users and serves the dashboard. Its CPU is not limited,
+  # so the load generator is never the bottleneck.
+  dashboard:
+    image: node:24-alpine
+    command: node /load-test/server.mts
+    init: true
+    environment:
+      API_URL: http://api:4000/graphql
+    ports:
+      - '127.0.0.1:8089:8089'
+    volumes:
+      - .:/load-test
+    depends_on:
+      seed:
+        condition: service_completed_successfully

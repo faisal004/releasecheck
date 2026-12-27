@@ -109,6 +109,45 @@ The API creates the table on startup if it does not exist.
 | API | Render | Root directory `backend`, built from its Dockerfile, `DATABASE_URL` set to the database connection string |
 | Database | Neon | PostgreSQL |
 
+## Load testing
+
+The load test runs on a local copy of the free hosting plans, with its own live dashboard.
+
+```bash
+docker compose -f load-test/docker-compose.yaml up -d --build
+```
+
+Open http://localhost:8089. Change the number of users live, or run the automatic ramp to find the breaking point. Finished ramps can be saved for comparison, and are stored in `load-test/runs.json`.
+
+Stop it and delete its data:
+
+```bash
+docker compose -f load-test/docker-compose.yaml down -v
+```
+
+### Setup
+
+| Part | Limits | Copies |
+| --- | --- | --- |
+| API | 0.1 CPU, 512 MB RAM | [Render free web service](https://render.com/docs/free) |
+| Database | 0.25 CPU, 1 GB RAM, 112 connections | [Neon at 0.25 CU](https://neon.com/docs/manage/computes), its smallest size |
+
+- Neon does not publish the CPU share of 0.25 CU, so 0.25 CPU is an estimate. Neon can also scale up under load, which is not copied.
+- Network distance, HTTPS and the free plan's sleep are not copied, so the live app will give different numbers.
+- The database starts with 200 releases.
+- Each user opens the list, opens a release and ticks a step, with one second between actions. One visit in ten also creates and deletes a release.
+- The ramp starts with a one-minute warm-up that is not recorded, then adds 10 users every 20 seconds.
+- **Slow** means the 95th percentile response time (p95) is over 1 second. **Broken** means more than 1% of requests fail. A request fails after 5 seconds without an answer.
+
+### Baseline results
+
+| Run | Healthy up to | Slow at | Broke at | Peak requests/s |
+| --- | --- | --- | --- | --- |
+| 1 | 40 users | 50 users | 160 users | 38.3 |
+| 2 | 30 users | 40 users | 160 users | 39.7 |
+
+At 160 users, about 70% of requests failed. The API was using its full 0.1 CPU while the database used under 1% of a CPU, so the API's CPU is the bottleneck.
+
 ## Known limits
 
-This is the baseline version, before load testing. The list is not paginated, nothing is cached, `date` has no index, and the API runs as a single process with the default pool of 10 database connections.
+This is the baseline version, before any optimization. The list is not paginated, nothing is cached, `date` has no index, and the API runs as a single process with the default pool of 10 database connections.
