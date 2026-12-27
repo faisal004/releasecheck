@@ -1,6 +1,8 @@
 import pg from 'pg';
 
+// The lock lets several servers start at once. It ends with the implicit transaction.
 const SCHEMA = `
+  SELECT pg_advisory_xact_lock(727001);
   CREATE TABLE IF NOT EXISTS releases (
     id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     name            text        NOT NULL,

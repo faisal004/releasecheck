@@ -454,5 +454,338 @@
         "result": "broken"
       }
     ]
+  },
+  {
+    "name": "1 Standard server",
+    "date": "2026-12-27T07:48:31.992Z",
+    "setup": {
+      "api": "standard",
+      "servers": 1,
+      "db": "0.25"
+    },
+    "levels": [
+      {
+        "users": 400,
+        "rps": 419.3,
+        "median": 5,
+        "p95": 14,
+        "failed": 0,
+        "apiCpu": 21,
+        "dbCpu": 30,
+        "result": "ok"
+      },
+      {
+        "users": 800,
+        "rps": 848.4,
+        "median": 2,
+        "p95": 15,
+        "failed": 0,
+        "apiCpu": 33,
+        "dbCpu": 47,
+        "result": "ok"
+      },
+      {
+        "users": 1200,
+        "rps": 1283.2,
+        "median": 1,
+        "p95": 7,
+        "failed": 0,
+        "apiCpu": 38,
+        "dbCpu": 52,
+        "result": "ok"
+      },
+      {
+        "users": 1600,
+        "rps": 1700.1,
+        "median": 1,
+        "p95": 11,
+        "failed": 0,
+        "apiCpu": 44,
+        "dbCpu": 57,
+        "result": "ok"
+      },
+      {
+        "users": 2000,
+        "rps": 2128.1,
+        "median": 1,
+        "p95": 4,
+        "failed": 0,
+        "apiCpu": 49,
+        "dbCpu": 66,
+        "result": "ok"
+      },
+      {
+        "users": 2400,
+        "rps": 2571.4,
+        "median": 1,
+        "p95": 7,
+        "failed": 0,
+        "apiCpu": 58,
+        "dbCpu": 74,
+        "result": "ok"
+      },
+      {
+        "users": 2800,
+        "rps": 2932.8,
+        "median": 2,
+        "p95": 22,
+        "failed": 0,
+        "apiCpu": 65,
+        "dbCpu": 81,
+        "result": "ok"
+      },
+      {
+        "users": 3200,
+        "rps": 3390.5,
+        "median": 1,
+        "p95": 6,
+        "failed": 0,
+        "apiCpu": 68,
+        "dbCpu": 91,
+        "result": "ok"
+      },
+      {
+        "users": 3600,
+        "rps": 3412,
+        "median": 94,
+        "p95": 228,
+        "failed": 0,
+        "apiCpu": 91,
+        "dbCpu": 100,
+        "result": "ok"
+      },
+      {
+        "users": 4000,
+        "rps": 3542.2,
+        "median": 196,
+        "p95": 255,
+        "failed": 0,
+        "apiCpu": 95,
+        "dbCpu": 100,
+        "result": "ok"
+      }
+    ]
+  },
+  {
+    "name": "3 Standard servers",
+    "date": "2026-12-27T07:51:15.400Z",
+    "setup": {
+      "api": "standard",
+      "servers": 3,
+      "db": "0.25"
+    },
+    "levels": [
+      {
+        "users": 400,
+        "rps": 423.6,
+        "median": 4,
+        "p95": 11,
+        "failed": 0,
+        "apiCpu": 12,
+        "dbCpu": 49,
+        "result": "ok"
+      },
+      {
+        "users": 800,
+        "rps": 861.3,
+        "median": 2,
+        "p95": 28,
+        "failed": 0,
+        "apiCpu": 19,
+        "dbCpu": 76,
+        "result": "ok"
+      },
+      {
+        "users": 1200,
+        "rps": 933.5,
+        "median": 299,
+        "p95": 697,
+        "failed": 0,
+        "apiCpu": 20,
+        "dbCpu": 100,
+        "result": "ok"
+      },
+      {
+        "users": 1600,
+        "rps": 1362.3,
+        "median": 6,
+        "p95": 795,
+        "failed": 0,
+        "apiCpu": 19,
+        "dbCpu": 98,
+        "result": "ok"
+      },
+      {
+        "users": 2000,
+        "rps": 895.1,
+        "median": 1290,
+        "p95": 1687,
+        "failed": 0,
+        "apiCpu": 22,
+        "dbCpu": 100,
+        "result": "slow"
+      },
+      {
+        "users": 2400,
+        "rps": 947.8,
+        "median": 1494,
+        "p95": 1880,
+        "failed": 0,
+        "apiCpu": 22,
+        "dbCpu": 100,
+        "result": "slow"
+      },
+      {
+        "users": 2800,
+        "rps": 978.1,
+        "median": 1999,
+        "p95": 2307,
+        "failed": 0,
+        "apiCpu": 23,
+        "dbCpu": 100,
+        "result": "slow"
+      },
+      {
+        "users": 3200,
+        "rps": 1149.6,
+        "median": 1708,
+        "p95": 2279,
+        "failed": 0,
+        "apiCpu": 23,
+        "dbCpu": 100,
+        "result": "slow"
+      },
+      {
+        "users": 3600,
+        "rps": 967.1,
+        "median": 2843,
+        "p95": 3387,
+        "failed": 0,
+        "apiCpu": 20,
+        "dbCpu": 100,
+        "result": "slow"
+      },
+      {
+        "users": 4000,
+        "rps": 1073.3,
+        "median": 2180,
+        "p95": 2988,
+        "failed": 0,
+        "apiCpu": 33,
+        "dbCpu": 100,
+        "result": "slow"
+      }
+    ]
+  },
+  {
+    "name": "3 Standard servers, bigger database",
+    "date": "2026-12-27T07:53:58.353Z",
+    "setup": {
+      "api": "standard",
+      "servers": 3,
+      "db": "2"
+    },
+    "levels": [
+      {
+        "users": 400,
+        "rps": 414.1,
+        "median": 5,
+        "p95": 11,
+        "failed": 0,
+        "apiCpu": 10,
+        "dbCpu": 5,
+        "result": "ok"
+      },
+      {
+        "users": 800,
+        "rps": 840.7,
+        "median": 2,
+        "p95": 6,
+        "failed": 0,
+        "apiCpu": 17,
+        "dbCpu": 9,
+        "result": "ok"
+      },
+      {
+        "users": 1200,
+        "rps": 1263.4,
+        "median": 2,
+        "p95": 12,
+        "failed": 0,
+        "apiCpu": 21,
+        "dbCpu": 12,
+        "result": "ok"
+      },
+      {
+        "users": 1600,
+        "rps": 1694.4,
+        "median": 3,
+        "p95": 12,
+        "failed": 0,
+        "apiCpu": 22,
+        "dbCpu": 13,
+        "result": "ok"
+      },
+      {
+        "users": 2000,
+        "rps": 2116.1,
+        "median": 2,
+        "p95": 13,
+        "failed": 0,
+        "apiCpu": 24,
+        "dbCpu": 14,
+        "result": "ok"
+      },
+      {
+        "users": 2400,
+        "rps": 2555.2,
+        "median": 2,
+        "p95": 10,
+        "failed": 0,
+        "apiCpu": 23,
+        "dbCpu": 16,
+        "result": "ok"
+      },
+      {
+        "users": 2800,
+        "rps": 2962.2,
+        "median": 2,
+        "p95": 7,
+        "failed": 0,
+        "apiCpu": 26,
+        "dbCpu": 18,
+        "result": "ok"
+      },
+      {
+        "users": 3200,
+        "rps": 3364.1,
+        "median": 3,
+        "p95": 14,
+        "failed": 0,
+        "apiCpu": 28,
+        "dbCpu": 20,
+        "result": "ok"
+      },
+      {
+        "users": 3600,
+        "rps": 3859.9,
+        "median": 2,
+        "p95": 13,
+        "failed": 0,
+        "apiCpu": 30,
+        "dbCpu": 21,
+        "result": "ok"
+      },
+      {
+        "users": 4000,
+        "rps": 4247.6,
+        "median": 2,
+        "p95": 9,
+        "failed": 0,
+        "apiCpu": 31,
+        "dbCpu": 23,
+        "result": "ok"
+      }
+    ]
   }
 ]

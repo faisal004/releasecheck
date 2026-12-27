@@ -116,6 +116,16 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 #verdict { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 #detail { margin-top: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+/* Size and number of servers */
+#setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
+#setup label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+#setup output { padding-bottom: 8px; color: var(--muted); }
+select { height: 34px; padding: 0 8px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); font: inherit; font-size: 14px; color: var(--text); }
+select:disabled { opacity: .55; }
+.load { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.load i { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--used, 0)); transform-origin: left; transition: transform 400ms var(--ease-out); }
+.load[data-full] i { background: var(--critical); }
+
 /* Visitors, API and database, joined by moving requests */
 .flow { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(48px, .5fr) minmax(0, 1fr) minmax(48px, .5fr) minmax(0, 1fr); align-items: center; align-content: center; grid-auto-rows: minmax(184px, auto); flex: 1; }
 .node { align-self: stretch; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
@@ -207,7 +217,7 @@ td.wrap { white-space: normal; }
   .capacity .segments { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .button, .segments::before, .crowd i, .levels i::after, input[type=range]::-webkit-slider-thumb { transition: none; }
+  .button, .segments::before, .crowd i, .load i, .levels i::after, input[type=range]::-webkit-slider-thumb { transition: none; }
   .button:active { transform: none; }
 }
 </style>
@@ -269,6 +279,12 @@ td.wrap { white-space: normal; }
         <p id="verdict" role="status"></p>
         <p id="detail"></p>
       </div>
+      <form id="setup" aria-label="Servers">
+        <label>API server size <select name="api"></select></label>
+        <label>API servers <select name="servers"></select></label>
+        <label>Database size <select name="db"></select></label>
+        <output id="cost"></output>
+      </form>
       <div class="flow" id="flow"></div>
       <div class="levels" id="progress" hidden></div>
     </div>
@@ -302,7 +318,7 @@ td.wrap { white-space: normal; }
   <div class="tables">
     <section class="card wide">
       <h2 id="levels-title">Levels</h2>
-      <table><thead><tr><th>Users</th><th>Requests/s</th><th>Typical</th><th>95% within</th><th>Failed</th><th>Result</th></tr></thead><tbody id="levels"></tbody></table>
+      <table><thead><tr><th>Users</th><th>Requests/s</th><th>Typical</th><th>95% within</th><th>Failed</th><th>API CPU</th><th>Database CPU</th><th>Result</th></tr></thead><tbody id="levels"></tbody></table>
     </section>
     <section class="card">
       <h2>By request type</h2>
@@ -315,11 +331,6 @@ td.wrap { white-space: normal; }
   </div>
 </main>
 <script>
-// What the test runs against. Keep this in step with docker-compose.yaml.
-const SETUP = [
-  { name: 'API', copies: 1, cpu: '0.1 CPU', memory: '512 MB', note: 'Like Render Free' },
-  { name: 'Database', copies: 1, cpu: '0.25 CPU', memory: '1 GB', note: '112 connections, like Neon' },
-];
 // The same limits as server.mts.
 const SLOW_MS = 1000;
 const BROKEN_PERCENT = 1;
@@ -380,15 +391,69 @@ function wire() {
 }
 
 $('flow').append(element('div', { class: 'node' }, element('header', {}, element('b', {}, 'Users'), crowdScale), crowd));
-for (const part of SETUP) {
-  const copies = element('div', { class: 'copies' });
-  for (let i = 0; i < part.copies; i++) {
-    copies.append(element('div', { class: 'copy' }, element('strong', {}, part.cpu), element('small', {}, part.memory)));
+const apiCopies = element('div', { class: 'copies' });
+const dbCopies = element('div', { class: 'copies' });
+const apiCount = element('small');
+$('flow').append(
+  wire(), element('div', { class: 'node' }, element('header', {}, element('b', {}, 'API'), apiCount), apiCopies),
+  wire(), element('div', { class: 'node' }, element('header', {}, element('b', {}, 'Database')), dbCopies),
+);
+
+const memory = (mb) => (mb < 1024 ? `${mb} MB` : `${mb / 1024} GB`);
+const FULL_PERCENT = 90;
+
+function drawCopies(box, size, used) {
+  while (box.children.length > used.length) box.lastChild.remove();
+  while (box.children.length < used.length) {
+    box.append(element('div', { class: 'copy' }, element('strong'), element('small'), element('div', { class: 'load' }, element('i')), element('small')));
   }
-  $('flow').append(wire(), element('div', { class: 'node' },
-    element('header', {}, element('b', {}, part.name), element('small', {}, `${part.copies} ${part.copies === 1 ? 'copy' : 'copies'}`)),
-    copies, element('small', {}, part.note)));
+  used.forEach((cpu, i) => {
+    const [title, detail, load, reading] = box.children[i].children;
+    setText(title, `${size.cpus} CPU`);
+    setText(detail, memory(size.memory));
+    load.style.setProperty('--used', cpu / 100);
+    load.toggleAttribute('data-full', cpu >= FULL_PERCENT);
+    setText(reading, `${cpu}% used`);
+  });
 }
+
+const setupForm = $('setup');
+function fill(select, options) {
+  const key = JSON.stringify(options);
+  if (select.dataset.options === key) return;
+  select.dataset.options = key;
+  select.replaceChildren(...options.map(([value, text]) => element('option', { value }, text)));
+}
+const sizeOf = (sizes, id) => sizes.find((size) => size.id === id);
+const setupName = ({ api, servers, db }) => `${api[0].toUpperCase()}${api.slice(1)} × ${servers}, database ${db} CU`;
+const FIRST_SETUP = { api: 'free', servers: 1, db: '0.25' }; // Runs saved before sizes could change.
+
+function drawSetup() {
+  const { scaler } = state;
+  if (!scaler) return;
+  const { setup, sizes, busy } = scaler;
+  const api = sizeOf(sizes.api, setup.api);
+  drawCopies(apiCopies, api, scaler.serverCpu);
+  drawCopies(dbCopies, sizeOf(sizes.db, setup.db), [scaler.dbCpu]);
+  setText(apiCount, `${setup.servers} ${setup.servers === 1 ? 'server' : 'servers'}`);
+  const { api: apiInput, servers, db } = setupForm.elements;
+  fill(apiInput, sizes.api.map((size) => [size.id, `${size.name}: ${size.cpus} CPU, ${memory(size.memory)}`]));
+  fill(servers, Array.from({ length: api.maxServers }, (_, i) => [String(i + 1), String(i + 1)]));
+  fill(db, sizes.db.map((size) => [size.id, `${size.name}: ~${size.cpus} CPU, ${memory(size.memory)}`]));
+  const locked = busy || state.ramping || !connected;
+  for (const [input, value] of [[apiInput, setup.api], [servers, setup.servers], [db, setup.db]]) {
+    input.disabled = locked || (input === servers && api.maxServers === 1);
+    if (document.activeElement !== input || !busy) input.value = value;
+  }
+  setText($('cost'), busy ? 'Getting the servers ready…' : `API: $${api.price * setup.servers} a month on Render`);
+}
+
+setupForm.addEventListener('change', () => {
+  const { api, servers, db } = setupForm.elements;
+  const { maxServers } = sizeOf(state.scaler.sizes.api, api.value);
+  send('/setup', { api: api.value, servers: Math.min(maxServers, Number(servers.value)), db: db.value }).then(render);
+});
+setupForm.addEventListener('submit', (event) => event.preventDefault());
 
 const stillMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -561,7 +626,7 @@ function runList() {
   const saved = state.runs.map((run) => ({ ...run, id: run.date })).reverse();
   const isSaved = JSON.stringify(state.levels) === JSON.stringify(saved[0]?.levels);
   if (!state.levels.length || isSaved) return saved;
-  return [{ id: 'current', name: state.running ? 'This run, in progress' : 'This run, not saved', levels: state.levels }, ...saved];
+  return [{ id: 'current', name: state.running ? 'This run, in progress' : 'This run, not saved', setup: state.levelsSetup, levels: state.levels }, ...saved];
 }
 const chosenRun = (runs) => runs.find((run) => run.id === chosen) ?? runs[0];
 const measure = () => document.querySelector('[name=measure]:checked').value;
@@ -664,7 +729,7 @@ function drawRuns() {
     const words = [`Healthy to ${count(healthy)}`, broken ? `broke at ${count(broken)}` : slow ? `slow at ${count(slow)}` : r.id === 'current' && state.running ? 'no limit yet' : 'no limit found'].join(', ');
     const button = element('button', { class: 'run', type: 'button', 'data-run': r.id, 'aria-pressed': r === run },
       element('div', {}, element('b', {}, r.name), element('small', {}, `Peak ${count(peak)}/s`)),
-      range, element('small', {}, words));
+      range, element('small', {}, words), element('small', {}, setupName(r.setup ?? FIRST_SETUP)));
     button.addEventListener('click', () => { chosen = r.id; hoverLevel = null; render(); });
     return button;
   }));
@@ -801,7 +866,7 @@ function render() {
 
   const [title, detail] = verdict(last);
   setText($('verdict'), title);
-  setText($('detail'), detail);
+  setText($('detail'), state.generatorBusy ? 'The load generator is at its own limit, so these results are too low. Use fewer users.' : detail);
   const live = last && !state.warmingUp ? health(last) : null;
   setHealth($('status'), connected ? live : null);
   setText($('status').lastChild, !connected ? 'Connecting…' : state.warmingUp ? 'Warming up' : live ? RESULTS[live] : state.running ? 'Starting' : 'Idle');
@@ -812,9 +877,11 @@ function render() {
   $('save').hidden = state.running || runs[0]?.id !== 'current';
   setText($('levels-title'), run ? `Levels: ${run.name}` : 'Levels');
   rows('levels', (run?.levels ?? []).map((l) => [count(l.users), count(l.rps), ms(l.median), ms(l.p95), percent(l.failed),
-    element('span', { class: 'result', 'data-health': l.result }, element('i', { class: 'dot' }), RESULTS[l.result])]), 'Run “Find the limit” to fill this in.', 6);
+    l.apiCpu === undefined ? '–' : percent(l.apiCpu), l.dbCpu === undefined ? '–' : percent(l.dbCpu),
+    element('span', { class: 'result', 'data-health': l.result }, element('i', { class: 'dot' }), RESULTS[l.result])]), 'Run “Find the limit” to fill this in.', 8);
   rows('operations', state.operations.map((o) => [o.name, count(o.count), count(o.failed), ms(o.median), ms(o.p95)]), 'No requests yet.', 5);
   rows('errors', state.errors.map(([error, times]) => [error, count(times)]), 'No errors.', 2);
+  drawSetup();
   drawSystem(last);
   drawProgress();
   drawMetrics();
