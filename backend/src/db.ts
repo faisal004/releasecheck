@@ -8,7 +8,8 @@ const SCHEMA = `
     additional_info text,
     completed_steps text[]      NOT NULL DEFAULT '{}',
     created_at      timestamptz NOT NULL DEFAULT now()
-  )
+  );
+  CREATE INDEX IF NOT EXISTS releases_date_id ON releases (date DESC, id DESC);
 `;
 
 export interface ReleaseRow {

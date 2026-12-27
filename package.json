@@ -1,0 +1,8 @@
+{
+  "name": "releasecheck",
+  "private": true,
+  "scripts": {
+    "start": "node start.mjs",
+    "stop": "docker compose stop"
+  }
+}

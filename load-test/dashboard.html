@@ -7,314 +7,680 @@
 <style>
 :root {
   color-scheme: light;
-  --page: #f5f5f5; --surface: #fff; --text: #191919; --muted: #666; --line: #e2e2e2; --control: #8a8a8a;
-  --series-1: #257de0; --series-2: #f47230;
-  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --button: #1b64be;
+  --page: #f3f4f7; --surface: #fff; --sunken: #f3f4f7; --raised: #fff;
+  --text: #1b2130; --muted: #5d6675; --line: #e1e4ea; --control: #858e9c;
+  --accent: #5b50e6; --accent-soft: #5b50e61a; --second: #e0621a; --context: #a9b0bc;
+  --good: #14924a; --warning: #d99a06; --critical: #d5363a;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #101010; --surface: #191919; --text: #efefef; --muted: #9c9c9c; --line: #333; --control: #777;
-    --series-1: #338ced; --series-2: #e76624;
+    --page: #0f1013; --surface: #17181c; --sunken: #0f1013; --raised: #2a2c33;
+    --text: #eceef2; --muted: #9ba2ae; --line: #2a2c33; --control: #747b88;
+    --accent: #8178f5; --accent-soft: #8178f526; --second: #d9691f; --context: #596070;
+    --good: #35b36a; --warning: #e2ad2b; --critical: #ee5c5f;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { margin: 0; font-size: 24px; }
-h2 { margin: 0 0 8px; font-size: 15px; }
-p { margin: 4px 0 0; color: var(--muted); }
-section, .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
-.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 16px; }
-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
-input, button { font: inherit; height: 36px; border-radius: 6px; }
-input { width: 92px; padding: 0 8px; border: 1px solid var(--control); background: var(--surface); color: var(--text); }
-input[name=name] { width: 220px; }
-button { padding: 0 12px; border: 1px solid var(--control); background: var(--surface); color: var(--text); cursor: pointer; }
-button.primary { background: var(--button); border-color: var(--button); color: #fff; font-weight: 600; }
-button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
-.tile span { color: var(--muted); font-size: 13px; }
-.tile strong { display: block; font-size: 30px; line-height: 1.2; }
-.verdict { margin-bottom: 16px; }
-.verdict strong { margin-right: 10px; font-size: 17px; }
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.chart { position: relative; min-width: 0; }
-.chart svg { display: block; width: 100%; height: 190px; touch-action: pan-y; }
-.chart text { fill: var(--muted); font-size: 12px; }
-.legend { display: flex; gap: 14px; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
-.key { display: inline-block; width: 14px; height: 2px; margin-right: 6px; vertical-align: middle; }
-.tip { position: absolute; top: 44px; z-index: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 2px 8px #0003; font-size: 13px; white-space: nowrap; pointer-events: none; }
-.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.tables section { overflow-x: auto; min-width: 0; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--muted); font-size: 13px; font-weight: 500; }
-th:first-child, td:first-child { text-align: left; }
-td.wrap { white-space: normal; }
-.dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
-#save { margin-top: 12px; }
-#message { min-height: 22px; color: var(--text); }
 [hidden] { display: none !important; }
-@media (max-width: 800px) {
-  .controls, .charts, .tables { grid-template-columns: minmax(0, 1fr); }
-  .tiles { grid-template-columns: 1fr 1fr; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 56px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 16px; font-weight: 600; }
+h2 { font-size: 16px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 500; color: var(--muted); }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--context); }
+[data-health=ok] { --health: var(--good); }
+[data-health=slow] { --health: var(--warning); }
+[data-health=broken] { --health: var(--critical); }
+[data-health] .dot, .dot[data-health] { background: var(--health); }
+
+/* Header */
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.status { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+
+/* Buttons and inputs */
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.button {
+  height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); font-weight: 500; white-space: nowrap;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+}
+.button:active { transform: scale(.97); }
+.button.primary, .button.stop { width: 100%; height: 44px; font-size: 15px; font-weight: 600; }
+.button.primary { border-color: transparent; background: #5b50e6; color: #fff; }
+.button.stop { border-color: var(--critical); color: var(--critical); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { border-color: var(--control); }
+  .button.primary:hover { border-color: transparent; background: #4c41d3; }
+  .button.stop:hover { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 8%, transparent); }
+  .run:hover { background: var(--sunken); }
+}
+input[type=number], input[type=text] {
+  height: 34px; padding: 0 10px; border: 1px solid var(--control); border-radius: 8px;
+  background: var(--surface); font-variant-numeric: tabular-nums;
+}
+input[type=number] { appearance: textfield; -moz-appearance: textfield; text-align: right; }
+input::-webkit-inner-spin-button { display: none; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset:disabled { opacity: .55; }
+
+/* A row of options with a sliding thumb */
+.segments { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: var(--sunken); }
+.segments::before {
+  content: ''; position: absolute; inset: 3px 50% 3px 3px; border-radius: 7px; background: var(--raised);
+  box-shadow: 0 1px 2px #0002, 0 0 0 1px #0000000a; transition: transform 200ms var(--ease-out);
+}
+.segments:has(label:last-child input:checked)::before { transform: translateX(100%); }
+.segments label { position: relative; padding: 6px 12px; border-radius: 7px; text-align: center; font-weight: 500; color: var(--muted); cursor: pointer; transition: color 140ms ease; }
+.segments label:has(:checked) { color: var(--text); }
+.segments label:has(:focus-visible) { outline: 2px solid var(--accent); }
+.segments label:has(:disabled) { cursor: default; }
+.segments input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Stage: controls beside the system */
+.stage { display: grid; grid-template-columns: 340px minmax(0, 1fr); margin-bottom: 16px; overflow: hidden; }
+.controls { display: flex; flex-direction: column; gap: 16px; min-height: 426px; padding: 20px; border-right: 1px solid var(--line); }
+.controls form { display: flex; flex: 1; flex-direction: column; gap: 14px; }
+.controls .action { margin-top: auto; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.setting span { display: flex; align-items: center; gap: 8px; }
+.setting input { width: 72px; }
+.setting i { width: 58px; white-space: nowrap; font-style: normal; color: var(--muted); }
+#message { color: var(--critical); }
+#message:empty { display: none; }
+
+.amount { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.amount label { display: flex; align-items: baseline; gap: 8px; color: var(--muted); }
+.amount input { width: 92px; height: 48px; font-size: 28px; font-weight: 600; color: var(--text); }
+.nudges { display: flex; gap: 6px; }
+.nudges .button { padding: 0 9px; font-variant-numeric: tabular-nums; }
+input[type=range] { --fill: 0%; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: grab; }
+input[type=range]:active { cursor: grabbing; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill), var(--line) var(--fill)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill), var(--line) var(--fill)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border: 5px solid var(--accent); border-radius: 50%; background: #fff; transition: transform 140ms var(--ease-out); }
+input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border: 5px solid var(--accent); border-radius: 50%; background: #fff; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
+.marks { position: relative; height: 26px; margin: 0 10px; color: var(--muted); font-size: 12px; }
+.marks span { position: absolute; padding-top: 7px; transform: translateX(-50%); white-space: nowrap; }
+.marks span::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 6px; border-radius: 1px; background: var(--health); }
+
+.system { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 20px 24px; }
+#verdict { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+#detail { margin-top: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Visitors, API and database, joined by moving requests */
+.flow { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(48px, .5fr) minmax(0, 1fr) minmax(48px, .5fr) minmax(0, 1fr); align-items: center; align-content: center; grid-auto-rows: minmax(184px, auto); flex: 1; }
+.node { align-self: stretch; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.node header { margin: 0; gap: 8px; }
+.node b { font-weight: 600; }
+.node small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.copies { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 6px; flex: 1; }
+.copy { display: grid; align-content: center; gap: 2px; padding: 8px; border-radius: 7px; background: var(--sunken); }
+.copy strong { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.crowd { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; flex: 1; }
+.crowd i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+@starting-style { .crowd i { opacity: 0; transform: scale(.5); } }
+.wire { position: relative; height: 40px; overflow: hidden; }
+.wire::before { content: ''; position: absolute; inset: 19px 0 auto; height: 2px; background: var(--line); }
+.wire div {
+  position: absolute; inset: 16px 0 auto -32px; height: 8px; opacity: 0; transition: opacity 240ms ease;
+  background: radial-gradient(circle at 16px 4px, var(--health, var(--accent)) 3.5px, transparent 4px) 0 0 / 32px 8px repeat-x;
+}
+.wire.on div { opacity: 1; }
+
+/* One cell for each level of an automatic test */
+.levels { display: flex; gap: 3px; height: 8px; }
+.levels i { position: relative; flex: 1; min-width: 0; border-radius: 2px; background: var(--line); overflow: hidden; }
+.levels i[data-health] { background: var(--health); }
+.levels i::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 1s linear; }
+.levels i[data-health]::after { display: none; }
+
+/* Live numbers. Moving over one chart moves the reading in all of them. */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 12px; min-height: 28px; }
+.metrics { display: grid; grid-template-columns: 1.9fr 1fr 1fr 1fr; gap: 16px; }
+.metric { min-width: 0; padding: 16px 16px 10px; }
+.readings { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 2px 0 8px; }
+.reading { font-size: 24px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.reading small { margin-left: 6px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.reading small::before { content: ''; display: inline-block; width: 12px; height: 3px; margin-right: 5px; border-radius: 2px; background: var(--key); vertical-align: middle; }
+svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; border-radius: 4px; }
+svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Results */
+.results { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); overflow: hidden; }
+.capacity { position: relative; min-width: 0; padding: 20px; }
+.capacity .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.capacity .segments { min-width: 260px; }
+.tip { position: absolute; z-index: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 6px 20px #0002; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.tip b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.runs { min-width: 0; padding: 12px; border-left: 1px solid var(--line); }
+.run { display: grid; gap: 8px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: none; text-align: left; transition: background-color 140ms ease; }
+.run[aria-pressed=true] { background: var(--accent-soft); }
+.run div { display: flex; justify-content: space-between; gap: 12px; }
+.run b { font-weight: 600; overflow-wrap: anywhere; }
+.run small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.run .range { position: relative; justify-content: flex-start; gap: 2px; height: 8px; }
+.range i { height: 100%; border-radius: 2px; background: var(--health); }
+#runs { max-height: 330px; overflow-y: auto; }
+#save { display: flex; gap: 8px; margin: 0 0 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+#save input { flex: 1; min-width: 0; }
+.empty { padding: 12px; color: var(--muted); }
+
+.tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.tables section { min-width: 0; padding: 16px 20px; overflow-x: auto; }
+.tables .wide { grid-column: 1 / -1; }
+table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child { text-align: left; }
+th:last-child, td:last-child { padding-right: 0; }
+td.wrap { white-space: normal; }
+.result { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-width: 1000px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metric:first-child { grid-column: 1 / -1; }
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .runs { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .stage, .tables { grid-template-columns: minmax(0, 1fr); }
+  .controls { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  main { padding: 16px 12px 40px; }
+  input[type=number], input[type=text] { font-size: 16px; }
+  .amount input { font-size: 28px; }
+  .system { padding: 20px 16px; }
+  .flow { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .wire { width: 40px; height: 40px; margin: 0 auto; transform: rotate(90deg); }
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+  .capacity .segments { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button, .segments::before, .crowd i, .levels i::after, input[type=range]::-webkit-slider-thumb { transition: none; }
+  .button:active { transform: none; }
 }
 </style>
 </head>
 <body>
 <main>
-  <h1>ReleaseCheck load test</h1>
-  <p>Local copy of the free plans. API: 0.1 CPU, 512 MB (Render). Database: 0.25 CPU (estimated), 1 GB, 112 connections (Neon, smallest size).</p>
+  <header>
+    <h1>ReleaseCheck load test</h1>
+    <div class="status" id="status"><i class="dot"></i><span></span></div>
+  </header>
 
-  <div class="controls">
-    <section>
-      <h2>Manual: change users live</h2>
-      <form id="manual">
-        <label>Users <input name="users" type="number" min="0" max="20000" value="20" required></label>
-        <label>Added per second <input name="rate" type="number" min="1" max="1000" value="10" required></label>
-        <button class="primary" id="apply">Start</button>
-        <button type="button" data-change="-10">−10</button>
-        <button type="button" data-change="10">+10</button>
-        <button type="button" data-change="50">+50</button>
-      </form>
-    </section>
-    <section>
-      <h2>Automatic: find the breaking point</h2>
+  <section class="card stage" aria-label="Test">
+    <div class="controls">
+      <div class="segments" role="radiogroup" aria-label="Kind of test">
+        <label><input type="radio" name="mode" value="ramp" checked>Find the limit</label>
+        <label><input type="radio" name="mode" value="manual">Set users live</label>
+      </div>
+
       <form id="ramp">
-        <label>Start at <input name="start" type="number" min="1" max="20000" value="10" required></label>
-        <label>Add each level <input name="step" type="number" min="1" max="20000" value="10" required></label>
-        <label>Seconds per level <input name="hold" type="number" min="10" max="300" value="20" required></label>
-        <label>Stop at <input name="max" type="number" min="1" max="20000" value="500" required></label>
-        <button class="primary">Run</button>
+        <p class="muted">Adds users level by level until requests start to fail.</p>
+        <fieldset>
+          <label class="setting">Start with <span><input name="start" type="number" min="1" max="20000" value="10" required><i>users</i></span></label>
+          <label class="setting">Each level adds <span><input name="step" type="number" min="1" max="20000" value="10" required><i>users</i></span></label>
+          <label class="setting">Each level lasts <span><input name="hold" type="number" min="10" max="300" value="20" required><i>seconds</i></span></label>
+          <label class="setting">Never go above <span><input name="max" type="number" min="1" max="20000" value="500" required><i>users</i></span></label>
+        </fieldset>
+        <div class="action">
+          <p class="muted" id="estimate" style="margin-bottom:10px"></p>
+          <button class="button primary">Find the limit</button>
+          <button class="button stop" type="button" hidden>Stop test</button>
+        </div>
       </form>
-    </section>
-  </div>
-  <p id="message" role="status"></p>
 
-  <div class="tiles">
-    <div class="tile"><span>Users</span><strong id="users">0</strong></div>
-    <div class="tile"><span>Requests per second</span><strong id="rps">0</strong></div>
-    <div class="tile"><span>95% answered within</span><strong id="p95">0 ms</strong></div>
-    <div class="tile"><span>Failed requests</span><strong id="failed">0%</strong></div>
-  </div>
+      <form id="manual" hidden>
+        <p class="muted">Drag while it runs and watch the system respond.</p>
+        <div>
+          <div class="amount">
+            <label><input name="users" type="number" min="0" max="20000" value="20" required aria-label="Users"> users</label>
+            <div class="nudges">
+              <button class="button" type="button" data-change="-10" aria-label="Remove 10 users">−10</button>
+              <button class="button" type="button" data-change="10" aria-label="Add 10 users">+10</button>
+              <button class="button" type="button" data-change="50" aria-label="Add 50 users">+50</button>
+            </div>
+          </div>
+          <input id="slider" type="range" min="0" max="500" step="5" value="20" aria-label="Users">
+          <div class="marks" id="marks"></div>
+        </div>
+        <label class="setting">They arrive at <span><input name="rate" type="number" min="1" max="1000" value="10" required><i>a second</i></span></label>
+        <div class="action">
+          <button class="button primary">Start</button>
+          <button class="button stop" type="button" hidden>Stop test</button>
+        </div>
+      </form>
+      <p id="message" role="alert"></p>
+    </div>
 
-  <section class="verdict">
-    <strong id="verdict"></strong> <button id="stop" type="button" hidden>Stop test</button>
-    <p>Slow: 5% of requests take over 1 second. Broken: more than 1% fail. A request fails after 5 seconds without an answer.</p>
+    <div class="system" id="system">
+      <div>
+        <p id="verdict" role="status"></p>
+        <p id="detail"></p>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="levels" id="progress" hidden></div>
+    </div>
   </section>
 
-  <div class="charts" id="charts"></div>
+  <div class="head"><h2>Live</h2><span class="muted" id="time"></span></div>
+  <div class="metrics" id="metrics"></div>
+
+  <div class="head"><h2>Results</h2></div>
+  <section class="card results">
+    <div class="capacity" id="capacity">
+      <div class="top">
+        <div><b id="chosen"></b><p class="muted" id="compared"></p></div>
+        <div class="segments" role="radiogroup" aria-label="Chart shows">
+          <label><input type="radio" name="measure" value="p95" checked>Response time</label>
+          <label><input type="radio" name="measure" value="rps">Requests/s</label>
+        </div>
+      </div>
+      <svg height="260" tabindex="0" role="img" aria-label="Results by number of users. The levels table below has the same numbers."></svg>
+      <div class="tip" hidden></div>
+    </div>
+    <div class="runs">
+      <form id="save" hidden>
+        <input name="name" type="text" maxlength="80" placeholder="Name this run to keep it" aria-label="Run name" required>
+        <button class="button">Save run</button>
+      </form>
+      <div id="runs"></div>
+    </div>
+  </section>
 
   <div class="tables">
-    <section>
-      <h2>Automatic ramp levels</h2>
-      <table><thead><tr><th>Users</th><th>Requests/s</th><th>Median</th><th>p95</th><th>Failed</th><th>Result</th></tr></thead><tbody id="levels"></tbody></table>
-      <form id="save" hidden>
-        <label>Save this run as <input name="name" maxlength="80" placeholder="Baseline" required></label>
-        <button>Save</button>
-      </form>
+    <section class="card wide">
+      <h2 id="levels-title">Levels</h2>
+      <table><thead><tr><th>Users</th><th>Requests/s</th><th>Typical</th><th>95% within</th><th>Failed</th><th>Result</th></tr></thead><tbody id="levels"></tbody></table>
     </section>
-    <section>
-      <h2>Saved runs</h2>
-      <table><thead><tr><th>Run</th><th>Healthy up to</th><th>Slow at</th><th>Broke at</th><th>Peak requests/s</th></tr></thead><tbody id="runs"></tbody></table>
-    </section>
-    <section>
+    <section class="card">
       <h2>By request type</h2>
-      <table><thead><tr><th>Request</th><th>Sent</th><th>Failed</th><th>Median</th><th>p95</th></tr></thead><tbody id="operations"></tbody></table>
+      <table><thead><tr><th>Request</th><th>Sent</th><th>Failed</th><th>Typical</th><th>95% within</th></tr></thead><tbody id="operations"></tbody></table>
     </section>
-    <section>
+    <section class="card">
       <h2>Errors</h2>
       <table><thead><tr><th>Error</th><th>Count</th></tr></thead><tbody id="errors"></tbody></table>
     </section>
   </div>
 </main>
 <script>
+// What the test runs against. Keep this in step with docker-compose.yaml.
+const SETUP = [
+  { name: 'API', copies: 1, cpu: '0.1 CPU', memory: '512 MB', note: 'Like Render Free' },
+  { name: 'Database', copies: 1, cpu: '0.25 CPU', memory: '1 GB', note: '112 connections, like Neon' },
+];
+// The same limits as server.mts.
+const SLOW_MS = 1000;
+const BROKEN_PERCENT = 1;
+const WARM_UP_SECONDS = 60;
+const MAX_POINTS = 1800;
+const MAX_USERS = 20000;
+const MAX_CROWD = 120;
+
 const $ = (id) => document.getElementById(id);
+const all = (selector) => [...document.querySelectorAll(selector)];
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const count = (value) => number.format(value);
 const ms = (value) => (value >= 1000 ? `${number.format(value / 1000)} s` : `${Math.round(value)} ms`);
 const percent = (value) => `${number.format(value)}%`;
 const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-const COLORS = { ok: 'var(--good)', slow: 'var(--warning)', broken: 'var(--critical)' };
+const people = (n) => `${count(n)} ${n === 1 ? 'user' : 'users'}`;
 const RESULTS = { ok: 'Healthy', slow: 'Slow', broken: 'Broken' };
+const health = (p) => (p.failed > BROKEN_PERCENT ? 'broken' : p.p95 > SLOW_MS ? 'slow' : 'ok');
 
 let points = [];
 let state = { running: false, ramping: false, target: 0, levels: [], runs: [], operations: [], errors: [] };
-let hover = null;
+let connected = false;
+let hover = null; // Index into points, shared by the live charts.
+let chosen = null; // Run picked in the results. Null follows the latest run.
+let hoverLevel = null;
 
-function element(tag, attributes = {}, text) {
-  const svg = ['svg', 'path', 'line', 'text', 'circle'].includes(tag);
+function element(tag, attributes = {}, ...children) {
+  const svg = ['svg', 'path', 'line', 'text', 'circle', 'rect'].includes(tag);
   const node = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  if (text !== undefined) node.textContent = text;
+  node.append(...children);
+  return node;
+}
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+function setHealth(node, value) {
+  if (value) node.dataset.health = value;
+  else delete node.dataset.health;
+}
+
+// ---------- System picture ----------
+
+const crowd = element('div', { class: 'crowd' });
+const crowdScale = element('small');
+const wires = [];
+
+function wire() {
+  const dots = element('div');
+  const node = element('div', { class: 'wire', 'aria-hidden': 'true' }, dots);
+  const motion = dots.animate(
+    [{ transform: 'translateX(0)' }, { transform: 'translateX(32px)' }],
+    { duration: 1000, iterations: Infinity },
+  );
+  motion.pause();
+  wires.push({ node, motion });
   return node;
 }
 
-// ---------- Charts ----------
-
-const charts = [
-  { title: 'Users', series: [['users', 'Users', '--series-1']], format: (v) => number.format(v), least: 10 },
-  { title: 'Requests per second', series: [['rps', 'Requests/s', '--series-1']], format: (v) => number.format(v), least: 10 },
-  { title: 'Response time', series: [['median', 'Median', '--series-1'], ['p95', 'p95', '--series-2']], format: ms, least: 100 },
-  { title: 'Failed requests', series: [['failed', 'Failed', '--critical']], format: percent, least: 5 },
-];
-for (const chart of charts) {
-  chart.box = element('section', { class: 'chart' });
-  chart.box.append(element('h2', {}, chart.title));
-  if (chart.series.length > 1) {
-    const legend = element('div', { class: 'legend' });
-    for (const [, name, color] of chart.series) {
-      const item = element('span', {}, name);
-      item.prepend(element('i', { class: 'key', style: `background:var(${color})` }));
-      legend.append(item);
-    }
-    chart.box.append(legend);
+$('flow').append(element('div', { class: 'node' }, element('header', {}, element('b', {}, 'Users'), crowdScale), crowd));
+for (const part of SETUP) {
+  const copies = element('div', { class: 'copies' });
+  for (let i = 0; i < part.copies; i++) {
+    copies.append(element('div', { class: 'copy' }, element('strong', {}, part.cpu), element('small', {}, part.memory)));
   }
-  chart.svg = element('svg', { role: 'img', 'aria-label': `${chart.title} over time`, tabindex: 0 });
-  chart.tip = element('div', { class: 'tip', hidden: '' });
-  chart.box.append(chart.svg, chart.tip);
-  $('charts').append(chart.box);
-  chart.svg.addEventListener('pointermove', (event) => {
-    if (!points.length) return;
-    const box = chart.svg.getBoundingClientRect();
-    const share = (event.clientX - box.left - 52) / (box.width - 64);
-    hover = Math.round(Math.min(1, Math.max(0, share)) * (points.length - 1));
-    draw();
+  $('flow').append(wire(), element('div', { class: 'node' },
+    element('header', {}, element('b', {}, part.name), element('small', {}, `${part.copies} ${part.copies === 1 ? 'copy' : 'copies'}`)),
+    copies, element('small', {}, part.note)));
+}
+
+const stillMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function drawSystem(last) {
+  const users = last?.users ?? 0;
+  const each = Math.max(1, Math.ceil(users / MAX_CROWD));
+  const dots = Math.ceil(users / each);
+  while (crowd.children.length > dots) crowd.lastChild.remove();
+  while (crowd.children.length < dots) crowd.append(element('i'));
+  setText(crowdScale, each > 1 ? `1 dot = ${each} users` : count(users));
+  setHealth($('system'), last && health(last));
+  for (const { node, motion } of wires) {
+    const moving = Boolean(last?.rps);
+    node.classList.toggle('on', moving);
+    if (!moving || stillMotion.matches) motion.pause();
+    else {
+      // Busier systems move faster, up to a speed the eye can still follow.
+      motion.updatePlaybackRate(Math.min(5, 0.6 + Math.sqrt(last.rps) / 3));
+      motion.play();
+    }
+  }
+}
+
+function drawProgress() {
+  const { levels, progress, target } = state;
+  const box = $('progress');
+  box.hidden = !levels.length && !state.ramping;
+  if (box.hidden) return;
+  const ahead = progress ? Math.ceil((progress.max - target) / progress.step) : 0;
+  const total = levels.length + (state.ramping ? 1 + (ahead <= 80 ? ahead : 0) : 0);
+  while (box.children.length > total) box.lastChild.remove();
+  while (box.children.length < total) box.append(element('i'));
+  [...box.children].forEach((cell, i) => {
+    setHealth(cell, levels[i]?.result);
+    cell.title = levels[i] ? `${people(levels[i].users)}: ${RESULTS[levels[i].result]}` : '';
+    const current = i === levels.length && progress && !state.warmingUp;
+    cell.style.setProperty('--done', current ? Math.min(1, 1 - (progress.left - 1) / progress.hold) : 0);
   });
-  chart.svg.addEventListener('pointerleave', () => { hover = null; draw(); });
-  chart.svg.addEventListener('blur', () => { hover = null; draw(); });
-  chart.svg.addEventListener('keydown', (event) => {
+}
+
+// ---------- Verdict ----------
+
+function outcome(levels) {
+  const trouble = levels.findIndex((level) => level.result !== 'ok');
+  return {
+    healthy: (trouble === -1 ? levels.at(-1) : levels[trouble - 1])?.users ?? 0,
+    slow: levels.find((level) => level.result === 'slow')?.users,
+    broken: levels.find((level) => level.result === 'broken')?.users,
+    last: levels.at(-1)?.users ?? 0,
+    peak: Math.max(0, ...levels.map((level) => level.rps)),
+  };
+}
+
+const LIMITS = 'Slow means 5% of requests take over 1 second. Broken means more than 1% fail, or get no answer in 5 seconds.';
+
+function verdict(last) {
+  const { levels, target, progress } = state;
+  const { healthy, slow, broken } = outcome(levels);
+  if (state.warmingUp) {
+    return [`Warming up with ${people(target)}`, `${progress ? `Recording starts in ${progress.left} s. ` : ''}A cold server is slower, so the first minute is not counted.`];
+  }
+  if (state.ramping) {
+    const found = !levels.length ? 'No results yet.' : healthy === levels.at(-1).users ? `Healthy so far, up to ${people(healthy)}.` : healthy ? `Healthy up to ${people(healthy)}.` : 'Slow from the first level.';
+    return [`Testing ${people(target)}`, `${progress ? `${progress.left} s left at this level. ` : ''}${found}`];
+  }
+  if (state.running) {
+    const words = { ok: 'Handling', slow: 'Slowing down at', broken: 'Breaking at' };
+    const moving = last && last.users !== target ? `Moving to ${people(target)}. ` : '';
+    return [last ? `${words[health(last)]} ${people(last.users)}` : `Starting ${people(target)}`, moving + LIMITS];
+  }
+  if (broken) return [healthy ? `Healthy up to ${people(healthy)}, broke at ${count(broken)}` : `Broke at ${people(broken)}`, slow ? `Responses became slow at ${people(slow)}.` : 'It went straight from healthy to broken.'];
+  if (slow) return [healthy ? `Healthy up to ${people(healthy)}` : 'Slow from the first level', `Slow from ${people(slow)}, but it did not break.`];
+  if (levels.length) return [`Healthy up to ${people(healthy)}`, 'The test ended before it found a limit.'];
+  if (points.length) return ['Stopped', 'The live charts keep the last test until you start another.'];
+  return ['Ready to test', LIMITS];
+}
+
+// ---------- Live charts ----------
+
+const metrics = [
+  { title: 'Response time', series: [['median', 'typical', '--accent'], ['p95', '95% within', '--second']], format: ms, least: SLOW_MS * 1.25, limit: SLOW_MS, limitName: 'Slow' },
+  { title: 'Users', series: [['users', '', '--accent']], format: count, least: 10 },
+  { title: 'Requests per second', series: [['rps', '', '--accent']], format: count, least: 10 },
+  { title: 'Failed requests', series: [['failed', '', '--critical']], format: percent, least: 5, most: 100, limit: BROKEN_PERCENT, limitName: 'Broken' },
+];
+const HEIGHT = 130, LEFT = 42;
+
+for (const metric of metrics) {
+  metric.readings = metric.series.map(([, name, color]) => {
+    const value = element('span');
+    return { value, node: element('div', { class: 'reading' }, value, ...(name ? [element('small', { style: `--key:var(${color})` }, name)] : [])) };
+  });
+  metric.svg = element('svg', { height: HEIGHT, role: 'img', tabindex: 0, 'aria-label': `${metric.title} over time. Use the arrow keys to read earlier values.` });
+  $('metrics').append(element('section', { class: 'card metric' }, element('h3', {}, metric.title),
+    element('div', { class: 'readings' }, ...metric.readings.map((reading) => reading.node)), metric.svg));
+  const leave = () => { hover = null; drawMetrics(); };
+  metric.svg.addEventListener('pointermove', (event) => {
+    if (!points.length) return;
+    const box = metric.svg.getBoundingClientRect();
+    const share = (event.clientX - box.left - LEFT) / (box.width - LEFT - 4);
+    hover = Math.round(Math.min(1, Math.max(0, share)) * (points.length - 1));
+    drawMetrics();
+  });
+  metric.svg.addEventListener('pointerleave', leave);
+  metric.svg.addEventListener('blur', leave);
+  metric.svg.addEventListener('keydown', (event) => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!move || !points.length) return;
     event.preventDefault();
     hover = Math.min(points.length - 1, Math.max(0, (hover ?? points.length) + move));
-    draw();
+    drawMetrics();
   });
 }
 
 function niceMax(value) {
   const power = 10 ** Math.floor(Math.log10(value));
-  return [1, 2, 4, 5, 10].find((n) => n * power >= value) * power;
+  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((n) => n * power >= value * 0.999) * power;
 }
 
-function draw() {
-  for (const chart of charts) {
-    const width = chart.svg.clientWidth, height = 190;
-    const left = 52, right = width - 12, top = 10, bottom = height - 24;
-    let max = niceMax(Math.max(chart.least, ...points.flatMap((p) => chart.series.map(([key]) => p[key]))));
-    if (chart.title === 'Failed requests') max = Math.min(100, max);
-    const x = (i) => left + (points.length > 1 ? i / (points.length - 1) : 0) * (right - left);
+function limitLine(svg, y, left, right, name) {
+  svg.append(
+    element('line', { x1: left, x2: right, y1: y, y2: y, stroke: 'var(--control)', 'stroke-dasharray': '3 4' }),
+    element('text', { x: left + 2, y: y - 4 }, name),
+  );
+}
+
+function drawMetrics() {
+  const at = hover === null ? points.length - 1 : Math.min(hover, points.length - 1);
+  const point = points[at];
+  setText($('time'), !point ? 'Starts with your first test' : hover !== null ? `At ${clock(point.t)}` : state.running ? `Running for ${clock(point.t)}` : `Last test, ended at ${clock(point.t)}`);
+  for (const metric of metrics) {
+    const { svg, series, format } = metric;
+    metric.readings.forEach((reading, i) => setText(reading.value, point ? format(point[series[i][0]]) : '–'));
+    const right = svg.clientWidth - 4, top = 14, bottom = HEIGHT - 20;
+    let max = metric.least;
+    for (const p of points) for (const [key] of series) if (p[key] > max) max = p[key];
+    max = Math.min(metric.most ?? Infinity, niceMax(max));
+    const x = (i) => LEFT + (points.length > 1 ? i / (points.length - 1) : 0) * (right - LEFT);
     const y = (v) => bottom - (v / max) * (bottom - top);
-    chart.svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    chart.svg.replaceChildren();
-    for (const share of [0, 0.5, 1]) {
-      chart.svg.append(
-        element('line', { x1: left, x2: right, y1: y(max * share), y2: y(max * share), stroke: 'var(--line)' }),
-        element('text', { x: left - 8, y: y(max * share) + 4, 'text-anchor': 'end' }, chart.format(max * share)),
+    svg.setAttribute('viewBox', `0 0 ${svg.clientWidth || 1} ${HEIGHT}`);
+    svg.replaceChildren(element('rect', { width: '100%', height: '100%', fill: 'transparent' }));
+    for (const value of [0, max]) {
+      svg.append(
+        element('line', { x1: LEFT, x2: right, y1: y(value), y2: y(value), stroke: 'var(--line)' }),
+        element('text', { x: LEFT - 8, y: y(value) + 4, 'text-anchor': 'end' }, format(value)),
       );
     }
-    if (!points.length) {
-      chart.svg.append(element('text', { x: (left + right) / 2, y: 90, 'text-anchor': 'middle' }, 'Start a test to see data'));
-      chart.tip.hidden = true;
-      continue;
-    }
-    chart.svg.append(
-      element('text', { x: left, y: height - 5 }, clock(points[0].t)),
-      element('text', { x: right, y: height - 5, 'text-anchor': 'end' }, clock(points.at(-1).t)),
+    // Leave the limit out when it would sit on top of the zero line.
+    if (metric.limit && y(metric.limit) < bottom - 8) limitLine(svg, y(metric.limit), LEFT, right, metric.limitName);
+    if (!point) continue;
+    svg.append(
+      element('text', { x: LEFT, y: HEIGHT - 4 }, clock(points[0].t)),
+      element('text', { x: right, y: HEIGHT - 4, 'text-anchor': 'end' }, clock(points.at(-1).t)),
     );
-    for (const [key, , color] of chart.series) {
+    if (hover !== null) svg.append(element('line', { x1: x(at), x2: x(at), y1: top, y2: bottom, stroke: 'var(--muted)' }));
+    for (const [key, , color] of series) {
       const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join('');
-      chart.svg.append(element('path', { d: path, fill: 'none', stroke: `var(${color})`, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      svg.append(
+        element('path', { d: path, fill: 'none', stroke: `var(${color})`, 'stroke-width': 2, 'stroke-linejoin': 'round' }),
+        element('circle', { cx: x(at), cy: y(point[key]), r: 4, fill: `var(${color})`, stroke: 'var(--surface)', 'stroke-width': 2 }),
+      );
     }
-    const i = hover === null ? null : Math.min(hover, points.length - 1);
-    chart.tip.hidden = i === null;
-    if (i === null) continue;
-    chart.svg.append(element('line', { x1: x(i), x2: x(i), y1: top, y2: bottom, stroke: 'var(--muted)' }));
-    chart.tip.replaceChildren(element('div', {}, clock(points[i].t)));
-    for (const [key, name, color] of chart.series) {
-      chart.svg.append(element('circle', { cx: x(i), cy: y(points[i][key]), r: 4, fill: `var(${color})`, stroke: 'var(--surface)', 'stroke-width': 2 }));
-      const row = element('div');
-      row.append(element('i', { class: 'key', style: `background:var(${color})` }), element('b', {}, chart.format(points[i][key])), ` ${name}`);
-      chart.tip.append(row);
-    }
-    const onRight = x(i) > width / 2;
-    chart.tip.style.left = onRight ? 'auto' : `${x(i) + 28}px`;
-    chart.tip.style.right = onRight ? `${width - x(i) + 28}px` : 'auto';
   }
 }
 
-// ---------- Numbers and tables ----------
+// ---------- Results ----------
+
+// The unsaved run comes first, then saved runs, newest first.
+function runList() {
+  const saved = state.runs.map((run) => ({ ...run, id: run.date })).reverse();
+  const isSaved = JSON.stringify(state.levels) === JSON.stringify(saved[0]?.levels);
+  if (!state.levels.length || isSaved) return saved;
+  return [{ id: 'current', name: state.running ? 'This run, in progress' : 'This run, not saved', levels: state.levels }, ...saved];
+}
+const chosenRun = (runs) => runs.find((run) => run.id === chosen) ?? runs[0];
+const measure = () => document.querySelector('[name=measure]:checked').value;
+
+function comparison(run) {
+  const first = state.runs[0];
+  if (!run || !first) return 'Each finished test adds a line here.';
+  if (run.id === first.date) return 'First saved run. Other runs are compared with it.';
+  if (run.id === 'current' && state.running) return `Compared with ${first.name} when it finishes.`;
+  const change = outcome(run.levels).healthy - outcome(first.levels).healthy;
+  if (!change) return `Healthy up to the same number of users as ${first.name}.`;
+  return `Healthy for ${count(Math.abs(change))} ${change > 0 ? 'more' : 'fewer'} users than ${first.name}.`;
+}
+
+function drawCapacity() {
+  const runs = runList();
+  const run = chosenRun(runs);
+  const key = measure();
+  const svg = document.querySelector('#capacity svg');
+  const tip = document.querySelector('#capacity .tip');
+  const width = svg.clientWidth, height = 260, left = 46, right = width - 12, top = 16, bottom = height - 36;
+  const levels = runs.flatMap((r) => r.levels);
+  const format = key === 'p95' ? ms : count;
+  const maxUsers = niceMax(Math.max(10, ...levels.map((l) => l.users)));
+  const max = niceMax(Math.max(key === 'p95' ? SLOW_MS * 1.25 : 10, ...levels.map((l) => l[key])));
+  const x = (users) => left + (users / maxUsers) * (right - left);
+  const y = (value) => bottom - (value / max) * (bottom - top);
+  setText($('chosen'), run?.name ?? 'No results yet');
+  setText($('compared'), comparison(run));
+  svg.setAttribute('viewBox', `0 0 ${width || 1} ${height}`);
+  svg.replaceChildren(element('rect', { width: '100%', height: '100%', fill: 'transparent' }));
+  for (const share of [0, 0.5, 1]) {
+    svg.append(
+      element('line', { x1: left, x2: right, y1: y(max * share), y2: y(max * share), stroke: 'var(--line)' }),
+      element('text', { x: left - 8, y: y(max * share) + 4, 'text-anchor': 'end' }, format(max * share)),
+    );
+  }
+  for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.append(element('text', { x: x(maxUsers * share), y: bottom + 16, 'text-anchor': 'middle' }, count(maxUsers * share)));
+  }
+  svg.append(element('text', { x: (left + right) / 2, y: height - 2, 'text-anchor': 'middle' }, key === 'p95' ? '95% of requests answered within, by number of users' : 'Requests answered or failed per second, by number of users'));
+  if (key === 'p95') limitLine(svg, y(SLOW_MS), left, right, 'Slow');
+  // Other runs stay in the background so the chosen one is easy to follow.
+  for (const r of [...runs.filter((other) => other !== run), ...(run ? [run] : [])]) {
+    const path = r.levels.map((l, i) => `${i ? 'L' : 'M'}${x(l.users).toFixed(1)},${y(l[key]).toFixed(1)}`).join('');
+    svg.append(element('path', { d: path, fill: 'none', stroke: r === run ? 'var(--accent)' : 'var(--context)', 'stroke-width': r === run ? 2.5 : 1.5, 'stroke-linejoin': 'round' }));
+  }
+  const active = run?.levels[Math.min(hoverLevel ?? -1, run.levels.length - 1)];
+  for (const level of run?.levels ?? []) {
+    svg.append(element('circle', { 'data-health': level.result, cx: x(level.users), cy: y(level[key]), r: level === active ? 7 : 5, fill: 'var(--health)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+  }
+  svg.onpointermove = (event) => {
+    if (!run) return;
+    const users = ((event.clientX - svg.getBoundingClientRect().left - left) / (right - left)) * maxUsers;
+    const distance = (l) => Math.abs(l.users - users);
+    hoverLevel = run.levels.reduce((best, l, i) => (distance(l) < distance(run.levels[best]) ? i : best), 0);
+    drawCapacity();
+  };
+  svg.onpointerleave = svg.onblur = () => { hoverLevel = null; drawCapacity(); };
+  svg.onkeydown = (event) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!move || !run) return;
+    event.preventDefault();
+    hoverLevel = Math.min(run.levels.length - 1, Math.max(0, (hoverLevel ?? (move > 0 ? -1 : run.levels.length)) + move));
+    drawCapacity();
+  };
+  tip.hidden = !active;
+  if (!active) return;
+  tip.replaceChildren(
+    element('b', { 'data-health': active.result }, element('i', { class: 'dot' }), `${people(active.users)}, ${RESULTS[active.result].toLowerCase()}`),
+    element('div', {}, `95% within ${ms(active.p95)}`),
+    element('div', {}, `${count(active.rps)} requests/s, ${percent(active.failed)} failed`),
+  );
+  const onRight = x(active.users) > width / 2;
+  tip.style.top = `${svg.parentNode.clientHeight - height}px`;
+  tip.style.left = onRight ? 'auto' : `${x(active.users) + 36}px`;
+  tip.style.right = onRight ? `${width - x(active.users) + 36}px` : 'auto';
+}
+
+let drawnRuns = '';
+function drawRuns() {
+  const runs = runList();
+  const run = chosenRun(runs);
+  // Rebuilding only on a change keeps keyboard focus and hover in place.
+  const key = JSON.stringify([runs, run?.id, state.running]);
+  if (key === drawnRuns) return;
+  const focused = document.activeElement?.dataset?.run;
+  drawnRuns = key;
+  if (!runs.length) {
+    return $('runs').replaceChildren(element('p', { class: 'empty' }, 'Run “Find the limit” and save it. Then change the setup, run it again, and compare the two here.'));
+  }
+  const longest = Math.max(...runs.map((r) => outcome(r.levels).last));
+  $('runs').replaceChildren(...runs.map((r) => {
+    const { healthy, slow, broken, last, peak } = outcome(r.levels);
+    const part = (users, value) => element('i', { 'data-health': value, style: `width:${(users / longest) * 100}%` });
+    const range = element('div', { class: 'range', 'aria-hidden': 'true' });
+    if (healthy) range.append(part(healthy, 'ok'));
+    if (slow && (broken ?? last) > healthy) range.append(part((broken ?? last) - healthy, 'slow'));
+    if (broken) range.append(element('i', { 'data-health': 'broken', style: 'width:4px;flex:none' }));
+    const words = [`Healthy to ${count(healthy)}`, broken ? `broke at ${count(broken)}` : slow ? `slow at ${count(slow)}` : r.id === 'current' && state.running ? 'no limit yet' : 'no limit found'].join(', ');
+    const button = element('button', { class: 'run', type: 'button', 'data-run': r.id, 'aria-pressed': r === run },
+      element('div', {}, element('b', {}, r.name), element('small', {}, `Peak ${count(peak)}/s`)),
+      range, element('small', {}, words));
+    button.addEventListener('click', () => { chosen = r.id; hoverLevel = null; render(); });
+    return button;
+  }));
+  if (focused) all('[data-run]').find((node) => node.dataset.run === focused)?.focus();
+}
 
 function rows(id, list, empty, columns) {
-  if (!list.length) {
-    const row = element('tr');
-    row.append(element('td', { colspan: columns, class: 'wrap' }, empty));
-    return $(id).replaceChildren(row);
-  }
-  $(id).replaceChildren(...list.map((cells) => {
-    const row = element('tr');
-    row.append(...cells.map((cell) => {
-      const td = element('td');
-      td.append(cell);
-      return td;
-    }));
-    return row;
-  }));
-}
-
-function resultLabel(result) {
-  const label = element('span', {}, RESULTS[result]);
-  label.prepend(element('i', { class: 'dot', style: `background:${COLORS[result]}` }));
-  return label;
-}
-
-function outcome(levels) {
-  const trouble = levels.findIndex((level) => level.result !== 'ok');
-  return {
-    healthy: (trouble === -1 ? levels.at(-1) : levels[trouble - 1])?.users,
-    slow: levels.find((level) => level.result === 'slow')?.users,
-    broken: levels.find((level) => level.result === 'broken')?.users,
-    peak: Math.max(0, ...levels.map((level) => level.rps)),
-  };
-}
-
-function verdict() {
-  const { levels, running, ramping, target } = state;
-  const { healthy, slow, broken } = outcome(levels);
-  if (state.warmingUp) return `Warming up with ${target} users for 1 minute (not recorded)…`;
-  if (ramping) return `Testing ${target} users…`;
-  if (running) return `Running with ${target} users`;
-  if (broken) return `Broke at ${broken} users. Healthy up to ${healthy ?? 0} users.`;
-  if (slow) return `Slow from ${slow} users, but did not break.`;
-  if (levels.length) return `No breaking point up to ${healthy} users.`;
-  return points.length ? 'Stopped' : 'Ready';
-}
-
-function render() {
-  const last = state.running ? points.at(-1) : null;
-  $('users').textContent = number.format(last?.users ?? 0);
-  $('rps').textContent = number.format(last?.rps ?? 0);
-  $('p95').textContent = ms(last?.p95 ?? 0);
-  $('failed').textContent = percent(last?.failed ?? 0);
-  $('verdict').textContent = verdict();
-  $('stop').hidden = !state.running;
-  $('apply').textContent = state.running ? 'Apply' : 'Start';
-  for (const control of $('manual').elements) control.disabled = state.ramping;
-  for (const control of $('ramp').elements) control.disabled = state.running;
-  $('save').hidden = state.running || !state.levels.length;
-  rows('levels', state.levels.map((l) => [number.format(l.users), number.format(l.rps), ms(l.median), ms(l.p95), percent(l.failed), resultLabel(l.result)]), 'Run the automatic test to fill this in.', 6);
-  rows('runs', state.runs.map((run) => {
-    const { healthy, slow, broken, peak } = outcome(run.levels);
-    return [run.name, number.format(healthy ?? 0), slow ?? '-', broken ?? '-', number.format(peak)].map(String);
-  }), 'Save runs here to compare before and after.', 5);
-  rows('operations', state.operations.map((o) => [o.name, number.format(o.count), number.format(o.failed), ms(o.median), ms(o.p95)]), 'No requests yet.', 5);
-  rows('errors', state.errors.map(([error, count]) => [error, number.format(count)]), 'No errors.', 2);
-  draw();
+  $(id).replaceChildren(...(list.length
+    ? list.map((cells) => element('tr', {}, ...cells.map((cell) => element('td', {}, cell))))
+    : [element('tr', {}, element('td', { colspan: columns, class: 'wrap muted' }, empty))]));
 }
 
 // ---------- Controls ----------
+
+const manual = $('manual'), rampForm = $('ramp'), slider = $('slider');
+const values = (form) => Object.fromEntries(new FormData(form));
 
 async function send(path, body = {}) {
   $('message').textContent = '';
@@ -323,49 +689,155 @@ async function send(path, body = {}) {
     if (!response.ok) throw new Error((await response.json()).error);
     return true;
   } catch (error) {
-    $('message').textContent = error.message;
+    $('message').textContent = error instanceof TypeError ? 'The load test server is not answering.' : error.message;
     return false;
   }
 }
-const values = (form) => Object.fromEntries(new FormData(form));
 
-$('manual').addEventListener('submit', (event) => {
-  event.preventDefault();
-  send('/users', values(event.target));
+function showUsers(users) {
+  // The slider grows with larger tests, so small ones stay easy to aim.
+  slider.max = [500, 2000, 5000, MAX_USERS].find((max) => users <= max && (max >= slider.max || !slider.matches(':active'))) ?? MAX_USERS;
+  slider.step = slider.max / 100;
+  slider.value = users;
+  slider.style.setProperty('--fill', `${(Math.min(users, slider.max) / slider.max) * 100}%`);
+  const run = chosenRun(runList());
+  const { slow, broken } = run ? outcome(run.levels) : {};
+  const marks = [];
+  if (broken && broken <= slider.max) marks.push([broken, 'broken', `Broke at ${broken}`]);
+  if (slow && slow <= slider.max && !(broken && (broken - slow) / slider.max < 0.2)) marks.push([slow, 'slow', `Slow at ${slow}`]);
+  $('marks').replaceChildren(...marks.map(([at, value, text]) => element('span', { 'data-health': value, style: `left:${(at / slider.max) * 100}%` }, text)));
+}
+
+let applying = 0;
+let editedAt = 0;
+function setUsers(users) {
+  manual.elements.users.value = users;
+  editedAt = Date.now();
+  showUsers(users);
+  applySoon();
+}
+function applySoon() {
+  clearTimeout(applying);
+  if (!state.running || state.ramping) return;
+  applying = setTimeout(() => {
+    if (state.running && !state.ramping && manual.checkValidity()) send('/users', values(manual));
+  }, 150);
+}
+
+slider.addEventListener('input', () => setUsers(Number(slider.value)));
+manual.elements.users.addEventListener('input', () => {
+  if (manual.elements.users.validity.valid) { editedAt = Date.now(); showUsers(Number(manual.elements.users.value)); }
 });
-for (const button of document.querySelectorAll('[data-change]')) {
+manual.elements.users.addEventListener('change', applySoon);
+manual.elements.rate.addEventListener('change', applySoon);
+for (const button of all('[data-change]')) {
   button.addEventListener('click', () => {
-    const input = $('manual').elements.users;
-    input.value = Math.max(0, Number(input.value) + Number(button.dataset.change));
-    if (state.running) send('/users', values($('manual')));
+    setUsers(Math.min(MAX_USERS, Math.max(0, Number(manual.elements.users.value) + Number(button.dataset.change))));
   });
 }
-$('ramp').addEventListener('submit', (event) => {
+manual.addEventListener('submit', (event) => {
   event.preventDefault();
-  send('/ramp', values(event.target));
+  clearTimeout(applying);
+  send('/users', values(manual));
 });
-$('stop').addEventListener('click', () => send('/stop'));
+rampForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  chosen = null;
+  send('/ramp', values(rampForm));
+});
+for (const button of all('.stop')) {
+  button.addEventListener('click', () => {
+    clearTimeout(applying);
+    send('/stop');
+  });
+}
 $('save').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const form = event.target;
-  if (await send('/runs', values(form))) {
-    form.reset();
-    $('message').textContent = 'Run saved.';
+  if (await send('/runs', values(event.target))) {
+    event.target.reset();
+    chosen = null;
   }
 });
+
+function estimate() {
+  if (!rampForm.checkValidity()) return setText($('estimate'), '');
+  const { start, step, hold, max } = Object.fromEntries(Object.entries(values(rampForm)).map(([k, v]) => [k, Number(v)]));
+  const levels = Math.ceil(Math.max(0, max - start) / step) + 1;
+  const minutes = Math.ceil((WARM_UP_SECONDS + levels * hold) / 60);
+  setText($('estimate'), `Takes up to ${minutes} min with the warm-up. Ends early if it breaks.`);
+}
+rampForm.addEventListener('input', estimate);
+
+const mode = () => document.querySelector('[name=mode]:checked').value;
+function showMode() {
+  rampForm.hidden = mode() !== 'ramp';
+  manual.hidden = mode() !== 'manual';
+  showUsers(Number(manual.elements.users.value));
+}
+for (const input of all('[name=mode]')) input.addEventListener('change', showMode);
+for (const input of all('[name=measure]')) input.addEventListener('change', drawCapacity);
+
+// ---------- Everything together ----------
+
+function render() {
+  const last = state.running ? points.at(-1) : null;
+  if (state.running) {
+    const current = state.ramping ? 'ramp' : 'manual';
+    if (mode() !== current) {
+      document.querySelector(`[name=mode][value=${current}]`).checked = true;
+      showMode();
+    }
+    // Follow changes made in another tab, but never fight the person dragging.
+    const users = manual.elements.users;
+    if (!state.ramping && Date.now() - editedAt > 1500 && document.activeElement !== users && Number(users.value) !== state.target) {
+      users.value = state.target;
+      showUsers(state.target);
+    }
+  }
+  for (const input of all('[name=mode]')) input.disabled = state.running;
+  rampForm.querySelector('fieldset').disabled = state.running;
+  for (const button of all('.controls .primary')) button.hidden = state.running;
+  for (const button of all('.stop')) button.hidden = !state.running;
+
+  const [title, detail] = verdict(last);
+  setText($('verdict'), title);
+  setText($('detail'), detail);
+  const live = last && !state.warmingUp ? health(last) : null;
+  setHealth($('status'), connected ? live : null);
+  setText($('status').lastChild, !connected ? 'Connecting…' : state.warmingUp ? 'Warming up' : live ? RESULTS[live] : state.running ? 'Starting' : 'Idle');
+  document.title = state.running ? `${people(state.target)} · ReleaseCheck load test` : 'ReleaseCheck load test';
+
+  const runs = runList();
+  const run = chosenRun(runs);
+  $('save').hidden = state.running || runs[0]?.id !== 'current';
+  setText($('levels-title'), run ? `Levels: ${run.name}` : 'Levels');
+  rows('levels', (run?.levels ?? []).map((l) => [count(l.users), count(l.rps), ms(l.median), ms(l.p95), percent(l.failed),
+    element('span', { class: 'result', 'data-health': l.result }, element('i', { class: 'dot' }), RESULTS[l.result])]), 'Run “Find the limit” to fill this in.', 6);
+  rows('operations', state.operations.map((o) => [o.name, count(o.count), count(o.failed), ms(o.median), ms(o.p95)]), 'No requests yet.', 5);
+  rows('errors', state.errors.map(([error, times]) => [error, count(times)]), 'No errors.', 2);
+  drawSystem(last);
+  drawProgress();
+  drawMetrics();
+  drawRuns();
+  drawCapacity();
+}
 
 const events = new EventSource('/events');
 events.onmessage = ({ data }) => {
   const update = JSON.parse(data);
+  const first = !connected;
+  connected = true;
   if (update.points) points = update.points;
   if (update.point) points.push(update.point);
-  if (points.length > 1800) points.shift();
+  if (points.length > MAX_POINTS) points.shift();
   state = update.state;
   render();
+  if (first) showUsers(Number(manual.elements.users.value));
 };
-events.onerror = () => { $('message').textContent = 'Lost connection to the load test server. Reconnecting…'; };
-events.onopen = () => { $('message').textContent = ''; };
-window.addEventListener('resize', draw);
+events.onerror = () => { connected = false; render(); };
+window.addEventListener('resize', () => { drawMetrics(); drawCapacity(); });
+estimate();
+showMode();
 render();
 </script>
 </body>

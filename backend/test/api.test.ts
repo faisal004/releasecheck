@@ -78,6 +78,27 @@ test('creates and lists a release', async () => {
   assert.deepEqual(list.data.releases, [data.createRelease]);
 });
 
+test('returns releases in pages, newest date first', async () => {
+  for (let day = 1; day <= 25; day++) {
+    const date = `2027-01-${String(day).padStart(2, '0')}T10:00:00Z`;
+    await create({ name: `Day ${day}`, date });
+  }
+  const names = async (args: string) =>
+    (await gql(`{ releases${args} { name } }`)).data.releases.map((r: { name: string }) => r.name);
+  const newestFirst = Array.from({ length: 25 }, (_, index) => `Day ${25 - index}`);
+  assert.deepEqual(await names(''), newestFirst.slice(0, 20));
+  assert.deepEqual(await names('(limit: 3)'), newestFirst.slice(0, 3));
+  assert.deepEqual(await names('(offset: 20)'), newestFirst.slice(20));
+  assert.deepEqual(await names('(offset: 25)'), []);
+});
+
+test('rejects page sizes and offsets out of range', async () => {
+  for (const args of ['limit: 0', 'limit: 101', 'offset: -1']) {
+    const { errors } = await gql(`{ releases(${args}) { id } }`);
+    assert.match(errors?.[0]?.message ?? '', /^(Limit|Offset)/);
+  }
+});
+
 test('rejects a blank name and an invalid date', async () => {
   const blank = await create({ name: '  ', date: '2026-12-27T10:00:00Z' });
   assert.deepEqual(blank.errors?.[0]?.message, 'Name is required');
