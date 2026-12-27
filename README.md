@@ -12,23 +12,21 @@ A release checklist tool. Create releases, tick off their steps, and the status 
 
 Requires Docker and Node.js 22.18 or later.
 
-Start the database and API:
-
 ```bash
-docker compose up -d --build
+npm start
 ```
 
-Start the interface:
+This starts the database, API and interface together. It opens Docker if it is not running, and tells you if it is not installed. The first start takes longer because it downloads and installs everything.
+
+Open the address it prints, usually http://localhost:5173. The GraphQL API is at http://localhost:4000/graphql.
+
+Ctrl+C stops the interface. To stop the API and database too:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+npm stop
 ```
 
-Open http://localhost:5173. The GraphQL API is at http://localhost:4000/graphql.
-
-To run the API outside Docker:
+To run the API outside Docker (start the interface with `npm run dev` in `frontend/`):
 
 ```bash
 docker compose stop api
