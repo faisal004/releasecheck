@@ -33,11 +33,22 @@ async function request<T>(query: string, variables: object = {}): Promise<T> {
   return body.data;
 }
 
-export async function listReleases(): Promise<ReleaseSummary[]> {
+const PAGE_SIZE = 20;
+
+export async function listReleases(
+  offset: number,
+): Promise<{ releases: ReleaseSummary[]; hasMore: boolean }> {
+  // One extra release shows whether there is another page.
   const data = await request<{ releases: ReleaseSummary[] }>(
-    'query Releases { releases { id name date status } }',
+    `query Releases($limit: Int!, $offset: Int!) {
+      releases(limit: $limit, offset: $offset) { id name date status }
+    }`,
+    { limit: PAGE_SIZE + 1, offset },
   );
-  return data.releases;
+  return {
+    releases: data.releases.slice(0, PAGE_SIZE),
+    hasMore: data.releases.length > PAGE_SIZE,
+  };
 }
 
 export async function getRelease(id: string): Promise<Release | null> {

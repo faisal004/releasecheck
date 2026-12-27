@@ -41,7 +41,8 @@ const typeDefs = /* GraphQL */ `
   }
 
   type Query {
-    releases: [Release!]!
+    "Newest date first. The limit can be 1 to 100."
+    releases(limit: Int! = 20, offset: Int! = 0): [Release!]!
     release(id: ID!): Release
     steps: [Step!]!
   }
@@ -54,6 +55,7 @@ const typeDefs = /* GraphQL */ `
   }
 `;
 
+const MAX_PAGE_SIZE = 100;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -102,8 +104,15 @@ export function createApp(pool: pg.Pool, corsOrigin?: string) {
     },
     Query: {
       steps: () => STEPS,
-      releases: async () => {
-        const { rows } = await pool.query<ReleaseRow>('SELECT * FROM releases ORDER BY date, id');
+      releases: async (_: unknown, { limit, offset }: { limit: number; offset: number }) => {
+        if (limit < 1 || limit > MAX_PAGE_SIZE) {
+          throw badInput(`Limit must be between 1 and ${MAX_PAGE_SIZE}`);
+        }
+        if (offset < 0) throw badInput('Offset cannot be negative');
+        const { rows } = await pool.query<ReleaseRow>(
+          'SELECT * FROM releases ORDER BY date DESC, id DESC LIMIT $1 OFFSET $2',
+          [limit, offset],
+        );
         return rows;
       },
       release: async (_: unknown, { id }: { id: string }) => {

@@ -71,17 +71,42 @@ function ReleaseList() {
   const [releases, setReleases] = useState<ReleaseSummary[]>();
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState('');
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
     let active = true;
-    api.listReleases().then(
-      (list) => active && setReleases(list),
+    api.listReleases(0).then(
+      (page) => {
+        if (!active) return;
+        setReleases(page.releases);
+        setHasMore(page.hasMore);
+      },
       (reason) => active && setError(messageOf(reason)),
     );
     return () => {
       active = false;
     };
   }, []);
+
+  async function loadMore() {
+    const loaded = releases ?? [];
+    setLoadingMore(true);
+    setError('');
+    try {
+      const page = await api.listReleases(loaded.length);
+      // Pages can overlap if releases were added since the last one loaded.
+      setReleases((list = []) => {
+        const known = new Set(list.map((item) => item.id));
+        return [...list, ...page.releases.filter((item) => !known.has(item.id))];
+      });
+      setHasMore(page.hasMore);
+    } catch (reason) {
+      setError(messageOf(reason));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function remove(release: ReleaseSummary) {
     if (!confirmDelete(release.name)) return;
@@ -106,7 +131,7 @@ function ReleaseList() {
       </Bar>
       <ErrorMessage>{error}</ErrorMessage>
       {!releases && !error && <p className="message">Loading releases…</p>}
-      {releases?.length === 0 && (
+      {releases?.length === 0 && !hasMore && (
         <p className="message">No releases yet. Create the first one to start its checklist.</p>
       )}
       {!!releases?.length && (
@@ -144,6 +169,13 @@ function ReleaseList() {
             ))}
           </tbody>
         </table>
+      )}
+      {hasMore && (
+        <div className="more">
+          <button className="button" disabled={loadingMore || !!deleting} onClick={loadMore}>
+            {loadingMore ? 'Loading…' : 'Load more'}
+          </button>
+        </div>
       )}
     </>
   );

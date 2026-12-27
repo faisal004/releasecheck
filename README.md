@@ -117,7 +117,7 @@ The load test runs on a local copy of the free hosting plans, with its own live 
 docker compose -f load-test/docker-compose.yaml up -d --build
 ```
 
-Open http://localhost:8089. Change the number of users live, or run the automatic ramp to find the breaking point. Finished ramps can be saved for comparison, and are stored in `load-test/runs.json`.
+Open http://localhost:8089. **Find the limit** adds users level by level until requests fail. **Set users live** lets you drag the number of users while the test runs. Finished limit tests can be saved and compared, and are stored in `load-test/runs.json`.
 
 Stop it and delete its data:
 

@@ -198,6 +198,12 @@ function state() {
     running,
     ramping: ramp !== null,
     warmingUp: ramp !== null && Date.now() < ramp.levelStarted,
+    progress: ramp && {
+      step: ramp.step,
+      hold: ramp.hold,
+      max: ramp.max,
+      left: secondsLeft(ramp),
+    },
     target,
     levels,
     runs,
@@ -209,6 +215,13 @@ function state() {
     })),
     errors: [...errors].sort((a, b) => b[1] - a[1]).slice(0, 10),
   };
+}
+
+// Until recording starts during the warm-up, then until the level ends.
+function secondsLeft({ levelStarted, hold }: Ramp) {
+  const now = Date.now();
+  const end = now < levelStarted ? levelStarted : levelStarted + hold * 1000;
+  return Math.max(0, Math.ceil((end - now) / 1000));
 }
 
 function percentiles(times: number[]) {

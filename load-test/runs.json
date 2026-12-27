@@ -266,5 +266,193 @@
         "result": "broken"
       }
     ]
+  },
+  {
+    "name": "Pagination, run 1",
+    "date": "2026-12-27T06:50:10.933Z",
+    "levels": [
+      {
+        "users": 10,
+        "rps": 10.5,
+        "median": 4,
+        "p95": 6,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 20,
+        "rps": 20.6,
+        "median": 4,
+        "p95": 57,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 30,
+        "rps": 30.2,
+        "median": 5,
+        "p95": 403,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 40,
+        "rps": 40,
+        "median": 5,
+        "p95": 302,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 50,
+        "rps": 50.2,
+        "median": 5,
+        "p95": 300,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 60,
+        "rps": 58.3,
+        "median": 5,
+        "p95": 496,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 70,
+        "rps": 56.1,
+        "median": 7,
+        "p95": 1296,
+        "failed": 0,
+        "result": "slow"
+      },
+      {
+        "users": 80,
+        "rps": 75.6,
+        "median": 7,
+        "p95": 395,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 90,
+        "rps": 80.3,
+        "median": 84,
+        "p95": 1055,
+        "failed": 0,
+        "result": "slow"
+      },
+      {
+        "users": 100,
+        "rps": 69.3,
+        "median": 84,
+        "p95": 1007,
+        "failed": 0,
+        "result": "slow"
+      },
+      {
+        "users": 110,
+        "rps": 59,
+        "median": 906,
+        "p95": 3608,
+        "failed": 1.8,
+        "result": "broken"
+      }
+    ]
+  },
+  {
+    "name": "Pagination, run 2",
+    "date": "2026-12-27T06:55:13.187Z",
+    "levels": [
+      {
+        "users": 10,
+        "rps": 10.6,
+        "median": 4,
+        "p95": 6,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 20,
+        "rps": 20.1,
+        "median": 4,
+        "p95": 143,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 30,
+        "rps": 31.6,
+        "median": 5,
+        "p95": 102,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 40,
+        "rps": 42.6,
+        "median": 5,
+        "p95": 345,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 50,
+        "rps": 47.7,
+        "median": 6,
+        "p95": 713,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 60,
+        "rps": 59,
+        "median": 6,
+        "p95": 437,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 70,
+        "rps": 53.4,
+        "median": 9,
+        "p95": 1597,
+        "failed": 0,
+        "result": "slow"
+      },
+      {
+        "users": 80,
+        "rps": 74.7,
+        "median": 6,
+        "p95": 799,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 90,
+        "rps": 81.5,
+        "median": 83,
+        "p95": 889,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 100,
+        "rps": 75.8,
+        "median": 199,
+        "p95": 904,
+        "failed": 0,
+        "result": "ok"
+      },
+      {
+        "users": 110,
+        "rps": 58,
+        "median": 296,
+        "p95": 5001,
+        "failed": 9.4,
+        "result": "broken"
+      }
+    ]
   }
 ]
