@@ -1,0 +1,102 @@
+# ReleaseCheck
+
+A release checklist tool. Create releases, tick off their steps, and the status updates itself.
+
+**Stack:** React, Vite, TypeScript, GraphQL Yoga on Express and Node.js, PostgreSQL, Docker.
+
+## Run locally
+
+Requires Docker and Node.js 22.18 or later.
+
+Start the database and API:
+
+```bash
+docker compose up -d --build
+```
+
+Start the interface:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The GraphQL API is at http://localhost:4000/graphql.
+
+To run the API outside Docker:
+
+```bash
+docker compose stop api
+docker compose up -d db
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+### Tests
+
+The API tests need the database running. They use a temporary schema and never touch existing releases.
+
+```bash
+docker compose up -d db
+cd backend
+npm install
+npm test
+```
+
+## API
+
+All data goes through `POST /graphql`. `GET /health` returns `{"status":"ok"}` when the server is up.
+
+| Operation | Type | Purpose |
+| --- | --- | --- |
+| `releases` | Query | List all releases, ordered by date |
+| `release(id)` | Query | Get one release, or `null` if it does not exist |
+| `steps` | Query | List the fixed steps |
+| `createRelease(input)` | Mutation | Create a release from `name`, `date` and optional `additionalInfo` |
+| `updateAdditionalInfo(id, additionalInfo)` | Mutation | Update or clear the additional info |
+| `setStepCompleted(id, stepId, completed)` | Mutation | Check or uncheck a step |
+| `deleteRelease(id)` | Mutation | Delete a release. Returns `false` if it did not exist |
+
+Example:
+
+```bash
+curl http://localhost:4000/graphql -H 'content-type: application/json' -d '{"query":"{ releases { id name date status } }"}'
+```
+
+Expected errors carry an `extensions.code` of `BAD_USER_INPUT` or `NOT_FOUND`.
+
+## Database schema
+
+One table, `releases`:
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | Primary key, generated |
+| `name` | `text` | Required |
+| `date` | `timestamptz` | Required |
+| `additional_info` | `text` | Optional |
+| `completed_steps` | `text[]` | IDs of completed steps, empty by default |
+| `created_at` | `timestamptz` | Set on creation |
+
+The API creates the table on startup if it does not exist.
+
+## Design decisions
+
+- **Steps live in code.** They are the same for every release, so a table would add a join for no benefit. Each release stores only the IDs of its completed steps. IDs keep stored data valid if a label or the order changes.
+- **Status is computed, never stored.** It cannot get out of sync with the steps.
+- **Setting a step instead of toggling it.** The client sends the wanted state, so a repeated request is harmless. The update is a single SQL statement, so simultaneous changes to different steps are all kept.
+- **Steps save immediately, notes save with a button.** A checkbox is one complete action, while notes are typed over time. The page shows when notes are unsaved.
+- **Name and date are fixed after creation.** The requirements only call for updating the additional info.
+- **Dates are stored in UTC** and shown in the browser's timezone.
+- **Express with GraphQL Yoga.** Express is a familiar base for routes and middleware, and Yoga handles everything under `/graphql`.
+- **Plain SQL, no ORM.** With one table and six queries, an ORM would add more than it removes.
+- **Few dependencies.** Node runs TypeScript directly and has a test runner, so the backend needs no build step. The interface uses `fetch` and hash-based navigation instead of a GraphQL client and a router.
+- **API tests run against real PostgreSQL**, because the step update depends on its array functions.
+- **No authentication**, as the requirements describe a single-user tool. Anyone with the link can edit the data.
+
+## Known limits
+
+This is the baseline version, before load testing. The list is not paginated, nothing is cached, `date` has no index, and the API runs as a single process with the default pool of 10 database connections.
