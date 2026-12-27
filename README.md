@@ -139,6 +139,21 @@ docker compose -f load-test/docker-compose.yaml down -v
 - The ramp starts with a one-minute warm-up that is not recorded, then adds 10 users every 20 seconds.
 - **Slow** means the 95th percentile response time (p95) is over 1 second. **Broken** means more than 1% of requests fail. A request fails after 5 seconds without an answer.
 
+### Before and after on the free size
+
+The original code (`v1-baseline`) and the current code, which adds pagination and turns off per-request logging. All four copies ran at the same time on the same computer, each with 0.1 CPU for the API. Each level adds 25 users and lasts 12 seconds.
+
+| | Original, copy 1 | Original, copy 2 | Current, copy 1 | Current, copy 2 |
+| --- | --- | --- | --- | --- |
+| Healthy up to | 50 users | 50 users | 100 users | 175 users |
+| Broke at | 250 users | 250 users | 225 users | 300 users |
+| Peak requests/s | 70 | 73 | 143 | 177 |
+| p95 at 200 users | 2.5 s | 3.1 s | 1.1 s | 1.2 s |
+
+- The current code answers about twice as many requests per second, and stays healthy for at least twice as many users.
+- The breaking point did not clearly improve. The two copies of the current code broke on either side of the original.
+- Results vary between sessions, so only runs from the same session should be compared.
+
 ### Scaling results
 
 These runs include pagination and have per-request logging turned off. Each adds 400 users every 10 seconds, up to 4,000.
