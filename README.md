@@ -4,6 +4,10 @@ A release checklist tool. Create releases, tick off their steps, and the status 
 
 **Stack:** React, Vite, TypeScript, GraphQL Yoga on Express and Node.js, PostgreSQL, Docker.
 
+**Live app:** https://frontend-five-nu-jg67hed5to.vercel.app
+
+**Live API:** https://releasecheck-kfmq.onrender.com/graphql
+
 ## Run locally
 
 Requires Docker and Node.js 22.18 or later.
@@ -96,6 +100,14 @@ The API creates the table on startup if it does not exist.
 - **Few dependencies.** Node runs TypeScript directly and has a test runner, so the backend needs no build step. The interface uses `fetch` and hash-based navigation instead of a GraphQL client and a router.
 - **API tests run against real PostgreSQL**, because the step update depends on its array functions.
 - **No authentication**, as the requirements describe a single-user tool. Anyone with the link can edit the data.
+
+## Deployment
+
+| Part | Host | Settings |
+| --- | --- | --- |
+| Interface | Vercel | Root directory `frontend`, `VITE_API_URL` set to the live API URL |
+| API | Render | Root directory `backend`, built from its Dockerfile, `DATABASE_URL` set to the database connection string |
+| Database | Neon | PostgreSQL |
 
 ## Known limits
 

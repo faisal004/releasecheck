@@ -36,10 +36,10 @@ One step at a time. Each step is checked before the next one starts.
 ### Step 5: README and GitHub
 - [x] Local setup instructions
 - [x] API endpoints, database schema and design decisions
-- [ ] Push to GitHub
+- [x] Push to GitHub
 - [ ] Tag this version `v1-baseline` for later comparison
 
 ### Step 6: Deploy
-- [ ] Create the hosted database
-- [ ] Deploy the API and UI
-- [ ] Check the live link works end to end
+- [x] Create the hosted database
+- [x] Deploy the API and UI
+- [x] Check the live link works end to end
