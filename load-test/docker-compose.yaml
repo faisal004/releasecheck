@@ -1,4 +1,5 @@
-# Local copy of the free hosting plans, with a load test dashboard on port 8089.
+# Local copy of the hosting plans, with a load test dashboard on port 8089.
+# It starts at the free sizes. The dashboard changes the sizes and the number of API servers.
 # Separate from the development stack, and nothing is kept after "down -v".
 name: releasecheck-load
 
@@ -28,6 +29,8 @@ services:
     environment:
       DATABASE_URL: postgres://releasecheck:releasecheck@db:5432/releasecheck
       PORT: 4000
+    # The dashboard stops the servers it does not need.
+    scale: 8
     cpus: 0.1
     mem_limit: 512m
     memswap_limit: 512m
@@ -59,12 +62,12 @@ services:
     image: node:24-alpine
     command: node /load-test/server.mts
     init: true
-    environment:
-      API_URL: http://api:4000/graphql
     ports:
       - '127.0.0.1:8089:8089'
     volumes:
       - .:/load-test
+      # Lets the dashboard resize, start and stop the containers of this stack.
+      - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
       seed:
         condition: service_completed_successfully

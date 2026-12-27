@@ -166,6 +166,8 @@ export function createApp(pool: pg.Pool, corsOrigin?: string) {
 
   return createYoga({
     schema: createSchema({ typeDefs, resolvers }),
+    // The default also logs every request, which costs CPU. Errors are still logged.
+    logging: 'warn',
     cors: { origin: corsOrigin || '*', methods: ['GET', 'POST', 'OPTIONS'] },
   });
 }

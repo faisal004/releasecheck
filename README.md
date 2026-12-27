@@ -109,13 +109,15 @@ The API creates the table on startup if it does not exist.
 
 ## Load testing
 
-The load test runs on a local copy of the free hosting plans, with its own live dashboard.
+The load test runs on a local copy of the hosting plans, with its own live dashboard.
 
 ```bash
 docker compose -f load-test/docker-compose.yaml up -d --build
 ```
 
-Open http://localhost:8089. **Find the limit** adds users level by level until requests fail. **Set users live** lets you drag the number of users while the test runs. Finished limit tests can be saved and compared, and are stored in `load-test/runs.json`.
+Open http://localhost:8089. **Find the limit** adds users level by level until requests fail. **Set users live** lets you drag the number of users while the test runs. The API server size, the number of API servers and the database size can be changed too, even during a live test. Finished limit tests can be saved and compared, and are stored in `load-test/runs.json`.
+
+The dashboard container can access Docker, because it resizes, starts and stops the containers under test. It is only reachable from the same computer.
 
 Stop it and delete its data:
 
@@ -137,6 +139,36 @@ docker compose -f load-test/docker-compose.yaml down -v
 - The ramp starts with a one-minute warm-up that is not recorded, then adds 10 users every 20 seconds.
 - **Slow** means the 95th percentile response time (p95) is over 1 second. **Broken** means more than 1% of requests fail. A request fails after 5 seconds without an answer.
 
+### Before and after on the free size
+
+The original code (`v1-baseline`) and the current code, which adds pagination and turns off per-request logging. All four copies ran at the same time on the same computer, each with 0.1 CPU for the API. Each level adds 25 users and lasts 12 seconds.
+
+| | Original, copy 1 | Original, copy 2 | Current, copy 1 | Current, copy 2 |
+| --- | --- | --- | --- | --- |
+| Healthy up to | 50 users | 50 users | 100 users | 175 users |
+| Broke at | 250 users | 250 users | 225 users | 300 users |
+| Peak requests/s | 70 | 73 | 143 | 177 |
+| p95 at 200 users | 2.5 s | 3.1 s | 1.1 s | 1.2 s |
+
+- The current code answers about twice as many requests per second, and stays healthy for at least twice as many users.
+- The breaking point did not clearly improve. The two copies of the current code broke on either side of the original.
+- Results vary between sessions, so only runs from the same session should be compared.
+
+### Scaling results
+
+These runs include pagination and have per-request logging turned off. Each adds 400 users every 10 seconds, up to 4,000.
+
+| API servers | Database | API cost per month | Healthy up to | Peak requests/s | What ran out first |
+| --- | --- | --- | --- | --- | --- |
+| 1 Standard (1 CPU) | 0.25 CU | $25 | 4,000 users | 3,542 | Database CPU, 100% |
+| 3 Standard | 0.25 CU | $75 | 1,600 users | 1,362 | Database CPU, 100% |
+| 3 Standard | 2 CU | $75 | 4,000 users | 4,248 | Nothing, API 31% and database 23% |
+
+- No request failed in these runs, so 4,000 users is where the test stopped, not a breaking point.
+- More API servers did not help while the database was full. Each server opens up to 10 connections, so three servers put more connections on the same small database.
+- Each setup was tested once.
+- Prices are from [Render](https://render.com/pricing) in December 2026. They do not include the database.
+
 ### Baseline results
 
 | Run | Healthy up to | Slow at | Broke at | Peak requests/s |
@@ -148,4 +180,4 @@ At 160 users, about 70% of requests failed. The API was using its full 0.1 CPU w
 
 ## Known limits
 
-This is the baseline version, before any optimization. The list is not paginated, nothing is cached, `date` has no index, and the API runs as a single process with the default pool of 10 database connections.
+Nothing is cached. Each API server runs as a single process, so sizes above 1 CPU help less than adding servers, and uses up to 10 database connections.

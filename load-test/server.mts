@@ -1,8 +1,9 @@
 // Load generator and dashboard server. Uses only Node.js built-ins.
 import { readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
+import { performance } from 'node:perf_hooks';
+import { Scaler } from './scaler.mts';
 
-const API_URL = process.env.API_URL ?? 'http://localhost:4000/graphql';
 const PORT = 8089;
 const TIMEOUT_MS = 5000; // A visitor gives up after this, which counts as a failure.
 const WINDOW_MS = 5000; // Live response times and failures cover the last 5 seconds.
@@ -38,7 +39,10 @@ const LABELS: Record<Operation, string> = {
 };
 const STEPS = ['prs_merged', 'changelog_updated', 'tests_passing', 'github_release'];
 
+const scaler = await Scaler.connect();
+
 interface Visitor {
+  number: number;
   run: number;
   active: boolean;
   agent: http.Agent;
@@ -47,10 +51,10 @@ interface Visitor {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
-function post(agent: http.Agent, body: string): Promise<any> {
+function post(agent: http.Agent, url: string, body: string): Promise<any> {
   return new Promise((resolve, reject) => {
     const request = http.request(
-      API_URL,
+      url,
       {
         method: 'POST',
         agent,
@@ -91,8 +95,10 @@ async function call(visitor: Visitor, operation: Operation, variables: object = 
   const started = performance.now();
   let error = '';
   let data = null;
+  // Visitors are spread evenly over the API servers, like behind a load balancer.
+  const server = scaler.servers[visitor.number % scaler.servers.length]!;
   try {
-    data = await post(visitor.agent, JSON.stringify({ query: QUERIES[operation], variables }));
+    data = await post(visitor.agent, server.url, JSON.stringify({ query: QUERIES[operation], variables }));
   } catch (reason) {
     error = (reason as NodeJS.ErrnoException).code ?? (reason as Error).message;
   }
@@ -140,6 +146,8 @@ interface Level {
   median: number;
   p95: number;
   failed: number;
+  apiCpu: number;
+  dbCpu: number;
   result: 'ok' | 'slow' | 'broken';
 }
 interface Ramp {
@@ -148,6 +156,7 @@ interface Ramp {
   max: number;
   levelStarted: number;
   samples: Sample[];
+  cpu: { api: number; db: number }[];
 }
 
 let runId = 0;
@@ -163,6 +172,8 @@ let operations = new Map<Operation, { count: number; failed: number; recent: num
 let errors = new Map<string, number>();
 let ramp: Ramp | null = null;
 let levels: Level[] = [];
+let levelsSetup = scaler.setup;
+let generatorBusy = false;
 let runs: object[] = await readFile(RUNS_FILE, 'utf8').then(JSON.parse, () => []);
 
 function record(operation: Operation, ms: number, error: string) {
@@ -205,7 +216,10 @@ function state() {
       left: secondsLeft(ramp),
     },
     target,
+    scaler: scaler.state(),
+    generatorBusy,
     levels,
+    levelsSetup,
     runs,
     operations: [...operations].map(([operation, stats]) => ({
       name: LABELS[operation],
@@ -238,6 +252,7 @@ function begin() {
   recent = [];
   points = [];
   levels = [];
+  levelsSetup = scaler.setup;
   operations = new Map();
   errors = new Map();
   completedThisTick = 0;
@@ -255,6 +270,7 @@ function adjustVisitors() {
   const change = Math.min(spawnRate, target - visitors.length);
   for (let i = 0; i < change; i++) {
     const visitor = {
+      number: visitors.length,
       run: runId,
       active: true,
       agent: new http.Agent({ keepAlive: true, maxSockets: 1 }),
@@ -271,12 +287,17 @@ function advanceRamp(now: number) {
   const result =
     failed > BROKEN_FAILED_PERCENT ? 'broken' : p95 > SLOW_P95_MS ? 'slow' : 'ok';
   const seconds = (now - ramp.levelStarted - SETTLE_MS) / 1000;
+  const cpu = ramp.cpu;
+  const average = (part: 'api' | 'db') =>
+    Math.round(cpu.reduce((sum, sample) => sum + sample[part], 0) / Math.max(1, cpu.length));
   levels.push({
     users: target,
     rps: Math.round((ramp.samples.length / seconds) * 10) / 10,
     median,
     p95,
     failed: Math.round(failed * 10) / 10,
+    apiCpu: average('api'),
+    dbCpu: average('db'),
     result,
   });
   if (result === 'broken' || target >= ramp.max) return stop();
@@ -284,14 +305,26 @@ function advanceRamp(now: number) {
   spawnRate = Math.max(1, Math.ceil(ramp.step / 3));
   ramp.levelStarted = now;
   ramp.samples = [];
+  ramp.cpu = [];
 }
 
 const clients = new Set<http.ServerResponse>();
 
 function broadcast(point: object | null) {
-  const message = `data: ${JSON.stringify({ point, state: state() })}\n\n`;
+  const message = `data: ${JSON.stringify(point ? { point, state: state() } : { state: state() })}\n\n`;
   for (const client of clients) client.write(message);
 }
+
+// CPU use, and a warning when this load generator is the bottleneck instead of the API.
+let lastLoop = performance.eventLoopUtilization();
+setInterval(async () => {
+  const loop = performance.eventLoopUtilization();
+  generatorBusy = performance.eventLoopUtilization(loop, lastLoop).utilization > 0.85;
+  lastLoop = loop;
+  await scaler.measure().catch(() => {});
+  if (ramp && Date.now() - ramp.levelStarted > SETTLE_MS) ramp.cpu.push(scaler.cpu());
+  if (!running) broadcast(null);
+}, 2000);
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -332,6 +365,7 @@ const actions: Record<string, (input: any) => unknown> = {
     spawnRate = rate;
   },
   '/ramp': (input) => {
+    if (scaler.busy) throw new Error('Wait until the servers are ready');
     const first = whole(input.start, 1, MAX_USERS);
     const next = {
       step: whole(input.step, 1, MAX_USERS),
@@ -342,14 +376,24 @@ const actions: Record<string, (input: any) => unknown> = {
     begin();
     target = first;
     spawnRate = Math.max(1, Math.ceil(first / 3));
-    ramp = { ...next, levelStarted: Date.now() + WARM_UP_MS, samples: [] };
+    ramp = { ...next, levelStarted: Date.now() + WARM_UP_MS, samples: [], cpu: [] };
   },
   '/stop': stop,
+  '/setup': async (input) => {
+    if (ramp) throw new Error('Stop the automatic test first');
+    const change = scaler.apply({
+      api: String(input.api),
+      servers: whole(input.servers, 1, 100),
+      db: String(input.db),
+    });
+    broadcast(null);
+    await change;
+  },
   '/runs': async (input) => {
     const name = String(input.name ?? '').trim().slice(0, 80);
     if (!name) throw new Error('Enter a name');
     if (!levels.length || running) throw new Error('Finish an automatic ramp first');
-    runs = [...runs, { name, date: new Date().toISOString(), levels }];
+    runs = [...runs, { name, date: new Date().toISOString(), setup: levelsSetup, levels }];
     await writeFile(RUNS_FILE, `${JSON.stringify(runs, null, 2)}\n`);
   },
 };
